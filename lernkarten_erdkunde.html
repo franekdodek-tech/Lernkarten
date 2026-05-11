@@ -16,6 +16,7 @@
   --gelb-hell: #fff8ed;
   --lila: #6c3483;
   --lila-hell: #f5eef8;
+  --rot: #c0392b;
   --text: #1a1a2e;
   --grau: #6b7a8d;
   --hintergrund: #f5f0e8;
@@ -23,305 +24,128 @@
   --schatten: 0 4px 16px rgba(0,0,0,0.1);
 }
 * { box-sizing: border-box; margin: 0; padding: 0; }
-body {
-  font-family: Arial, Helvetica, sans-serif;
-  background: var(--hintergrund);
-  color: var(--text);
-  min-height: 100vh;
-}
-.container {
-  max-width: 860px;
-  margin: 0 auto;
-  padding: 20px 16px 48px;
-}
-header {
-  text-align: center;
-  padding: 28px 0 20px;
-}
-header h1 {
-  font-size: 1.8rem;
-  font-weight: 900;
-  color: var(--braun);
-}
+body { font-family: Arial, Helvetica, sans-serif; background: var(--hintergrund); color: var(--text); min-height: 100vh; }
+.container { max-width: 860px; margin: 0 auto; padding: 20px 16px 48px; }
+header { text-align: center; padding: 28px 0 20px; }
+header h1 { font-size: 1.8rem; font-weight: 900; color: var(--braun); }
 header h1 span { color: var(--blau); }
-header p {
-  color: var(--grau);
-  font-size: 0.9rem;
-  margin-top: 4px;
-  font-weight: bold;
-}
-.tabs {
-  display: flex;
-  gap: 8px;
-  background: white;
-  padding: 6px;
-  border-radius: 50px;
-  box-shadow: var(--schatten);
-  margin-bottom: 16px;
-}
-.tab {
-  flex: 1;
-  padding: 10px;
-  border: none;
-  border-radius: 40px;
-  font-family: Arial, sans-serif;
-  font-size: 0.92rem;
-  font-weight: bold;
-  cursor: pointer;
-  background: transparent;
-  color: var(--grau);
-  transition: all 0.2s;
-}
+header p { color: var(--grau); font-size: 0.9rem; margin-top: 4px; font-weight: bold; }
+.tabs { display: flex; gap: 8px; background: white; padding: 6px; border-radius: 50px; box-shadow: var(--schatten); margin-bottom: 16px; }
+.tab { flex: 1; padding: 10px 6px; border: none; border-radius: 40px; font-family: Arial, sans-serif; font-size: 0.85rem; font-weight: bold; cursor: pointer; background: transparent; color: var(--grau); transition: all 0.2s; }
 .tab.aktiv-stadt { background: var(--braun); color: white; }
 .tab.aktiv-klima { background: var(--blau); color: white; }
-.mode-leiste {
-  display: flex;
-  gap: 10px;
-  justify-content: center;
-  margin-bottom: 20px;
-}
-.mode-btn {
-  padding: 8px 22px;
-  border-radius: 50px;
-  font-family: Arial, sans-serif;
-  font-weight: bold;
-  font-size: 0.88rem;
-  cursor: pointer;
-  transition: all 0.2s;
-}
+.mode-leiste { display: flex; gap: 10px; justify-content: center; margin-bottom: 20px; }
+.mode-btn { padding: 8px 22px; border-radius: 50px; font-family: Arial, sans-serif; font-weight: bold; font-size: 0.88rem; cursor: pointer; transition: all 0.2s; }
 .mode-btn.karten { border: 2px solid var(--gelb); color: var(--gelb); background: white; }
 .mode-btn.karten.aktiv { background: var(--gelb); color: white; }
 .mode-btn.info { border: 2px solid var(--braun); color: var(--braun); background: white; }
 .mode-btn.info.aktiv { background: var(--braun); color: white; }
 .bereich { display: none; }
 .bereich.sichtbar { display: block; }
-.fortschritt-balken {
-  height: 6px;
-  background: #dde4ed;
-  border-radius: 6px;
-  margin-bottom: 10px;
-  overflow: hidden;
-}
-.fortschritt-fill {
-  height: 100%;
-  border-radius: 6px;
-  transition: width 0.3s;
-}
+.fortschritt-balken { height: 6px; background: #dde4ed; border-radius: 6px; margin-bottom: 10px; overflow: hidden; }
+.fortschritt-fill { height: 100%; border-radius: 6px; transition: width 0.3s; }
 .fortschritt-fill.stadt { background: linear-gradient(90deg, var(--braun), #c0722a); }
 .fortschritt-fill.klima { background: linear-gradient(90deg, var(--blau), #2d9cdb); }
-.zaehler {
-  text-align: center;
-  font-size: 0.85rem;
-  font-weight: bold;
-  color: var(--grau);
-  margin-bottom: 12px;
-}
-.karte-wrap {
-  perspective: 1000px;
-  margin-bottom: 18px;
-  cursor: pointer;
-}
-.karte {
-  width: 100%;
-  min-height: 210px;
-  position: relative;
-  transform-style: preserve-3d;
-  transition: transform 0.5s;
-}
+.zaehler { text-align: center; font-size: 0.85rem; font-weight: bold; color: var(--grau); margin-bottom: 12px; }
+.karte-wrap { perspective: 1000px; margin-bottom: 18px; cursor: pointer; }
+.karte { width: 100%; min-height: 210px; position: relative; transform-style: preserve-3d; transition: transform 0.5s; }
 .karte.gedreht { transform: rotateY(180deg); }
-.karte-seite {
-  position: absolute;
-  top: 0; left: 0;
-  width: 100%;
-  min-height: 210px;
-  border-radius: var(--radius);
-  padding: 28px 24px;
-  backface-visibility: hidden;
-  -webkit-backface-visibility: hidden;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  text-align: center;
-  box-shadow: var(--schatten);
-}
+.karte-seite { position: absolute; top: 0; left: 0; width: 100%; min-height: 210px; border-radius: var(--radius); padding: 28px 24px; backface-visibility: hidden; -webkit-backface-visibility: hidden; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; box-shadow: var(--schatten); }
 .karte-vorne { background: white; }
 .karte-vorne.stadt-rand { border: 3px solid rgba(139,69,19,0.3); }
 .karte-vorne.klima-rand { border: 3px solid rgba(26,111,168,0.3); }
 .karte-hinten.stadt-hinten { background: var(--braun-hell); border: 3px solid var(--braun); transform: rotateY(180deg); }
 .karte-hinten.klima-hinten { background: var(--blau-hell); border: 3px solid var(--blau); transform: rotateY(180deg); }
-.karte-frage {
-  font-size: 1.15rem;
-  font-weight: bold;
-  color: var(--text);
-  line-height: 1.35;
-  margin-bottom: 12px;
-}
+.karte-frage { font-size: 1.15rem; font-weight: bold; color: var(--text); line-height: 1.35; margin-bottom: 12px; }
 .karte-tipp { font-size: 0.78rem; color: var(--grau); font-weight: bold; }
-.karte-antwort {
-  font-size: 0.95rem;
-  line-height: 1.55;
-  color: var(--text);
-  text-align: left;
-  width: 100%;
-}
-.karte-antwort .titel {
-  display: block;
-  font-weight: bold;
-  font-size: 1.05rem;
-  margin-bottom: 6px;
-  color: var(--braun);
-}
+.karte-antwort { font-size: 0.95rem; line-height: 1.55; color: var(--text); text-align: left; width: 100%; }
+.karte-antwort .titel { display: block; font-weight: bold; font-size: 1.05rem; margin-bottom: 6px; color: var(--braun); }
 .karte-antwort .titel.blau { color: var(--blau); }
 .karte-antwort .titel.gruen { color: var(--gruen); }
 .nav { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
-.nav-btn {
-  padding: 10px 22px;
-  border: none;
-  border-radius: 50px;
-  font-family: Arial, sans-serif;
-  font-weight: bold;
-  font-size: 0.9rem;
-  cursor: pointer;
-  transition: background 0.2s;
-}
+.nav-btn { padding: 10px 22px; border: none; border-radius: 50px; font-family: Arial, sans-serif; font-weight: bold; font-size: 0.9rem; cursor: pointer; transition: background 0.2s; }
 .nav-btn.zurueck { background: white; color: var(--grau); border: 2px solid #dde4ed; }
-.nav-btn.zurueck:hover { border-color: var(--braun); color: var(--braun); }
 .nav-btn.weiter-stadt { background: var(--braun); color: white; }
 .nav-btn.weiter-klima { background: var(--blau); color: white; }
 .nav-btn.mischen { background: var(--gelb-hell); color: var(--gelb); border: 2px solid var(--gelb); }
-.nav-btn.mischen:hover { background: var(--gelb); color: white; }
-.info-karte {
-  background: white;
-  border-radius: var(--radius);
-  box-shadow: var(--schatten);
-  margin-bottom: 14px;
-  overflow: hidden;
-}
-.info-kopf {
-  padding: 14px 18px;
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  cursor: pointer;
-}
+.info-karte { background: white; border-radius: var(--radius); box-shadow: var(--schatten); margin-bottom: 14px; overflow: hidden; }
+.info-kopf { padding: 14px 18px; display: flex; align-items: center; gap: 12px; cursor: pointer; }
 .info-kopf.stadt-kopf { background: linear-gradient(135deg, var(--braun), #c0722a); }
 .info-kopf.klima-kopf { background: linear-gradient(135deg, var(--blau), #2d9cdb); }
 .info-kopf.gruen-kopf { background: linear-gradient(135deg, var(--gruen), #27ae60); }
 .info-kopf.lila-kopf { background: linear-gradient(135deg, var(--lila), #9b59b6); }
+.info-kopf.rot-kopf { background: linear-gradient(135deg, var(--rot), #e74c3c); }
 .info-kopf-text h3 { color: white; font-size: 1.05rem; }
 .info-kopf-text p { color: rgba(255,255,255,0.8); font-size: 0.8rem; }
 .info-pfeil { margin-left: auto; color: white; font-size: 1.1rem; transition: transform 0.3s; }
 .info-pfeil.offen { transform: rotate(180deg); }
 .info-koerper { max-height: 0; overflow: hidden; transition: max-height 0.4s ease; }
-.info-koerper.offen { max-height: 3000px; }
+.info-koerper.offen { max-height: 5000px; }
 .info-inhalt { padding: 16px 18px 20px; }
-.fakten {
-  width: 100%;
-  border-collapse: collapse;
-  font-size: 0.9rem;
-  margin-bottom: 12px;
-}
+.fakten { width: 100%; border-collapse: collapse; font-size: 0.9rem; margin-bottom: 12px; }
 .fakten tr { border-bottom: 1px solid #f0f4f8; }
 .fakten tr:last-child { border-bottom: none; }
 .fakten td { padding: 8px 4px; vertical-align: top; line-height: 1.45; }
-.fakten td:first-child {
-  font-weight: bold;
-  color: var(--grau);
-  width: 35%;
-  padding-right: 10px;
-  font-size: 0.83rem;
-}
+.fakten td:first-child { font-weight: bold; color: var(--grau); width: 35%; padding-right: 10px; font-size: 0.83rem; }
 .chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0; }
-.chip {
-  padding: 4px 12px;
-  border-radius: 20px;
-  font-size: 0.82rem;
-  font-weight: bold;
-}
+.chip { padding: 4px 12px; border-radius: 20px; font-size: 0.82rem; font-weight: bold; }
 .chip.braun { background: var(--braun-hell); color: var(--braun); border: 1.5px solid rgba(139,69,19,0.2); }
 .chip.blau { background: var(--blau-hell); color: var(--blau); border: 1.5px solid rgba(26,111,168,0.2); }
 .chip.gruen { background: var(--gruen-hell); color: var(--gruen); border: 1.5px solid rgba(27,122,78,0.2); }
 .chip.lila { background: var(--lila-hell); color: var(--lila); border: 1.5px solid rgba(108,52,131,0.2); }
-.hinweis {
-  background: var(--gelb-hell);
-  border-left: 4px solid var(--gelb);
-  border-radius: 0 8px 8px 0;
-  padding: 10px 14px;
-  margin: 12px 0;
-  font-size: 0.88rem;
-  font-weight: bold;
-  color: #7d5a00;
-  line-height: 1.5;
-}
+.hinweis { background: var(--gelb-hell); border-left: 4px solid var(--gelb); border-radius: 0 8px 8px 0; padding: 10px 14px; margin: 12px 0; font-size: 0.88rem; font-weight: bold; color: #7d5a00; line-height: 1.5; }
 .hinweis.blau { background: var(--blau-hell); border-color: var(--blau); color: #0d3d60; }
 .hinweis.braun { background: var(--braun-hell); border-color: var(--braun); color: #4a1a00; }
-.vergleich {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 12px;
-  margin: 12px 0;
-}
+.hinweis.gruen { background: var(--gruen-hell); border-color: var(--gruen); color: #0a3d20; }
+.vergleich { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 12px 0; }
 @media (max-width: 480px) { .vergleich { grid-template-columns: 1fr; } }
-.v-box {
-  border-radius: 10px;
-  padding: 12px 14px;
-}
+.v-box { border-radius: 10px; padding: 12px 14px; }
 .v-box.stadt { background: var(--braun-hell); border: 2px solid rgba(139,69,19,0.3); }
 .v-box.gemeinde { background: var(--gruen-hell); border: 2px solid rgba(27,122,78,0.3); }
 .v-box h4 { font-size: 0.95rem; margin-bottom: 8px; }
 .v-box.stadt h4 { color: var(--braun); }
 .v-box.gemeinde h4 { color: var(--gruen); }
 .listenpunkt { display: flex; gap: 8px; margin-bottom: 5px; font-size: 0.87rem; line-height: 1.4; }
-.punkt {
-  min-width: 18px; height: 18px;
-  border-radius: 50%;
-  display: flex; align-items: center; justify-content: center;
-  font-weight: bold; font-size: 0.7rem;
-  flex-shrink: 0; color: white; margin-top: 2px;
-}
+.punkt { min-width: 18px; height: 18px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: bold; font-size: 0.7rem; flex-shrink: 0; color: white; margin-top: 2px; }
 .v-box.stadt .punkt { background: var(--braun); }
 .v-box.gemeinde .punkt { background: var(--gruen); }
 .trennlinie { height: 1px; background: #eef1f5; margin: 12px 0; }
-.abschnitt-titel {
-  font-size: 0.82rem;
-  font-weight: bold;
-  color: var(--grau);
-  text-transform: uppercase;
-  letter-spacing: 0.5px;
-  margin: 12px 0 6px;
-}
-/* Klimadiagramm */
-.klima-diagramm {
-  background: #f8fbff;
-  border: 2px solid rgba(26,111,168,0.2);
-  border-radius: 12px;
-  padding: 16px;
-  margin: 12px 0;
-  font-size: 0.85rem;
-}
-.klima-diagramm h4 {
-  color: var(--blau);
-  font-size: 0.95rem;
-  margin-bottom: 12px;
-  text-align: center;
-}
-.diagramm-legende {
-  display: flex;
-  gap: 16px;
-  justify-content: center;
-  margin-bottom: 14px;
-  flex-wrap: wrap;
-}
-.legende-item { display: flex; align-items: center; gap: 6px; font-weight: bold; font-size: 0.83rem; }
-.legende-farbe { width: 24px; height: 12px; border-radius: 3px; }
-.diagramm-svg { width: 100%; overflow: visible; }
-.diagramm-hinweis {
-  margin-top: 10px;
-  font-size: 0.82rem;
-  color: var(--grau);
-  text-align: center;
-}
+.abschnitt-titel { font-size: 0.82rem; font-weight: bold; color: var(--grau); text-transform: uppercase; letter-spacing: 0.5px; margin: 12px 0 6px; }
+
+/* ===== KLIMADIAGRAMME ===== */
+.diagramm-container { margin: 16px 0; }
+.diagramm-tabs { display: flex; gap: 6px; margin-bottom: 10px; flex-wrap: wrap; }
+.diag-tab { padding: 6px 14px; border-radius: 20px; font-size: 0.82rem; font-weight: bold; cursor: pointer; border: 2px solid var(--blau); color: var(--blau); background: white; transition: all 0.2s; }
+.diag-tab.aktiv { background: var(--blau); color: white; }
+.diagramm-box { display: none; }
+.diagramm-box.sichtbar { display: block; }
+.klima-diagramm { background: #f8fbff; border: 2px solid rgba(26,111,168,0.2); border-radius: 12px; padding: 14px; }
+.klima-diagramm h4 { color: var(--blau); font-size: 0.95rem; margin-bottom: 4px; text-align: center; }
+.klima-diagramm .ort-info { text-align: center; font-size: 0.78rem; color: var(--grau); font-weight: bold; margin-bottom: 12px; }
+.diagramm-legende { display: flex; gap: 16px; justify-content: center; margin-bottom: 10px; flex-wrap: wrap; }
+.legende-item { display: flex; align-items: center; gap: 6px; font-weight: bold; font-size: 0.8rem; }
+.legende-farbe { width: 22px; height: 10px; border-radius: 3px; }
+.diagramm-svg { width: 100%; overflow: visible; display: block; }
+.diagramm-hinweis { margin-top: 8px; font-size: 0.78rem; color: var(--grau); text-align: center; }
+.klima-fakten { margin-top: 10px; display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 6px; }
+.klima-fakt { background: white; border-radius: 8px; padding: 8px 10px; text-align: center; border: 1.5px solid rgba(26,111,168,0.15); }
+.klima-fakt .wert { font-size: 1.1rem; font-weight: 900; color: var(--blau); }
+.klima-fakt .label { font-size: 0.72rem; color: var(--grau); font-weight: bold; margin-top: 2px; }
+
+/* Vergleich DE vs IT */
+.vergleich-diag { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 12px 0; }
+@media (max-width: 560px) { .vergleich-diag { grid-template-columns: 1fr; } }
+
+/* Klimaelemente Tabelle */
+.element-tabelle { width: 100%; border-collapse: collapse; font-size: 0.88rem; margin: 10px 0; }
+.element-tabelle th { background: var(--blau); color: white; padding: 8px 8px; text-align: left; font-size: 0.82rem; }
+.element-tabelle th:first-child { border-radius: 8px 0 0 0; }
+.element-tabelle th:last-child { border-radius: 0 8px 0 0; }
+.element-tabelle td { padding: 8px 8px; vertical-align: top; line-height: 1.4; border-bottom: 1px solid #f0f4f8; font-size: 0.84rem; }
+.element-tabelle tr:last-child td { border-bottom: none; }
+.element-tabelle tr:nth-child(even) td { background: #f8fbff; }
+.element-tabelle td:first-child { font-weight: bold; color: var(--blau); white-space: nowrap; }
+.si-badge { display: inline-block; background: var(--lila-hell); color: var(--lila); border: 1px solid rgba(108,52,131,0.3); border-radius: 4px; padding: 1px 6px; font-size: 0.78rem; font-weight: bold; font-family: monospace; }
 </style>
 </head>
 <body>
@@ -333,7 +157,7 @@ header p {
 </header>
 
 <div class="tabs">
-  <button class="tab aktiv-stadt" id="tab-stadt" onclick="wechselTab('stadt')">Städte &amp; Gemeinden</button>
+  <button class="tab aktiv-stadt" id="tab-stadt" onclick="wechselTab('stadt')">St&auml;dte &amp; Gemeinden</button>
   <button class="tab" id="tab-klima" onclick="wechselTab('klima')">Klima &amp; Diagramme</button>
 </div>
 
@@ -342,7 +166,7 @@ header p {
   <button class="mode-btn info" id="btn-info" onclick="wechselMode('info')">Steckbrief</button>
 </div>
 
-<!-- STADT KARTEN -->
+<!-- ===== STADT KARTEN ===== -->
 <div class="bereich sichtbar" id="stadt-karten">
   <div class="fortschritt-balken"><div class="fortschritt-fill stadt" id="fp-stadt" style="width:8%"></div></div>
   <div class="zaehler" id="z-stadt">1 / 12</div>
@@ -364,146 +188,87 @@ header p {
   </div>
 </div>
 
-<!-- STADT STECKBRIEF -->
+<!-- ===== STADT STECKBRIEF ===== -->
 <div class="bereich" id="stadt-info">
 
   <div class="info-karte">
     <div class="info-kopf stadt-kopf" onclick="toggleInfo(this)">
-      <div class="info-kopf-text">
-        <h3>Stadt vs. Gemeinde &ndash; Unterschiede</h3>
-        <p>Was eine Stadt von einer Gemeinde unterscheidet</p>
-      </div>
+      <div class="info-kopf-text"><h3>Stadt vs. Gemeinde &ndash; Unterschiede</h3><p>Was eine Stadt von einer Gemeinde unterscheidet</p></div>
       <div class="info-pfeil offen">&#9660;</div>
     </div>
-    <div class="info-koerper offen">
-      <div class="info-inhalt">
-        <div class="vergleich">
-          <div class="v-box stadt">
-            <h4>Stadt</h4>
-            <div class="listenpunkt"><span class="punkt">+</span><span>In Deutschland ab ca. 2.000 Einwohnern moeglich (rechtlich kein fester Grenzwert)</span></div>
-            <div class="listenpunkt"><span class="punkt">+</span><span>Offizieller Titel "Stadt" durch staatliche Verleihung</span></div>
-            <div class="listenpunkt"><span class="punkt">+</span><span>Verdichtete Bebauung, Stadtzentrum, Innenstadt</span></div>
-            <div class="listenpunkt"><span class="punkt">+</span><span>Viele Arbeitsplaetze, Gewerbe, Industrie</span></div>
-            <div class="listenpunkt"><span class="punkt">+</span><span>Oeffentlicher Nahverkehr (Bus, Bahn)</span></div>
-            <div class="listenpunkt"><span class="punkt">+</span><span>Kulturelle Einrichtungen (Theater, Museum, Kino)</span></div>
-          </div>
-          <div class="v-box gemeinde">
-            <h4>Gemeinde</h4>
-            <div class="listenpunkt"><span class="punkt">+</span><span>Kann sehr klein sein (auch Dorf oder Weiler)</span></div>
-            <div class="listenpunkt"><span class="punkt">+</span><span>Kein besonderer Titel, aber eigene Verwaltung</span></div>
-            <div class="listenpunkt"><span class="punkt">+</span><span>Eher aufgelockerte Bebauung</span></div>
-            <div class="listenpunkt"><span class="punkt">+</span><span>Oft Landwirtschaft, wenig Industrie</span></div>
-            <div class="listenpunkt"><span class="punkt">+</span><span>Weniger oeffentlicher Nahverkehr</span></div>
-            <div class="listenpunkt"><span class="punkt">+</span><span>Weniger kulturelle Einrichtungen</span></div>
-          </div>
+    <div class="info-koerper offen"><div class="info-inhalt">
+      <div class="vergleich">
+        <div class="v-box stadt"><h4>Stadt</h4>
+          <div class="listenpunkt"><span class="punkt">+</span><span>Ab ca. 2.000 Einwohnern moeglich (kein fester Grenzwert)</span></div>
+          <div class="listenpunkt"><span class="punkt">+</span><span>Offizieller Titel durch staatliche Verleihung</span></div>
+          <div class="listenpunkt"><span class="punkt">+</span><span>Verdichtete Bebauung, Stadtzentrum</span></div>
+          <div class="listenpunkt"><span class="punkt">+</span><span>Viele Arbeitsplaetze, Gewerbe, Industrie</span></div>
+          <div class="listenpunkt"><span class="punkt">+</span><span>Oeffentlicher Nahverkehr</span></div>
+          <div class="listenpunkt"><span class="punkt">+</span><span>Kulturelle Einrichtungen</span></div>
         </div>
-        <div class="hinweis braun">
-          Wichtig: Jede Stadt ist auch eine Gemeinde! Der Begriff "Stadt" ist ein Zusatztitel. Eine Gemeinde wird zur Stadt durch einen staatlichen Beschluss, nicht automatisch durch Einwohnerzahl.
+        <div class="v-box gemeinde"><h4>Gemeinde</h4>
+          <div class="listenpunkt"><span class="punkt">+</span><span>Kann sehr klein sein (auch Dorf)</span></div>
+          <div class="listenpunkt"><span class="punkt">+</span><span>Kein besonderer Titel, aber eigene Verwaltung</span></div>
+          <div class="listenpunkt"><span class="punkt">+</span><span>Aufgelockerte Bebauung</span></div>
+          <div class="listenpunkt"><span class="punkt">+</span><span>Oft Landwirtschaft, wenig Industrie</span></div>
+          <div class="listenpunkt"><span class="punkt">+</span><span>Weniger Nahverkehr</span></div>
+          <div class="listenpunkt"><span class="punkt">+</span><span>Weniger Kultureinrichtungen</span></div>
         </div>
-        <div class="abschnitt-titel">Groessenklassen von Siedlungen</div>
-        <table class="fakten">
-          <tr><td>Weiler</td><td>Kleinste Siedlung, wenige Haeuser, kein Ortskern</td></tr>
-          <tr><td>Dorf</td><td>Kleine Gemeinde, oft landwirtschaftlich gepragt</td></tr>
-          <tr><td>Kleinstadt</td><td>5.000 bis 20.000 Einwohner</td></tr>
-          <tr><td>Mittelstadt</td><td>20.000 bis 100.000 Einwohner</td></tr>
-          <tr><td>Grossstadt</td><td>Ab 100.000 Einwohner</td></tr>
-          <tr><td>Millionenstadt</td><td>Ab 1.000.000 Einwohner (z.B. Berlin, Hamburg)</td></tr>
-        </table>
       </div>
-    </div>
+      <div class="hinweis braun">Wichtig: Jede Stadt ist auch eine Gemeinde! Der Titel "Stadt" wird durch staatlichen Beschluss verliehen, nicht automatisch durch Einwohnerzahl.</div>
+      <div class="abschnitt-titel">Groessenklassen</div>
+      <table class="fakten">
+        <tr><td>Weiler</td><td>Kleinste Siedlung, wenige Haeuser</td></tr>
+        <tr><td>Dorf</td><td>Kleine Gemeinde, oft landwirtschaftlich</td></tr>
+        <tr><td>Kleinstadt</td><td>5.000 bis 20.000 Einwohner</td></tr>
+        <tr><td>Mittelstadt</td><td>20.000 bis 100.000 Einwohner</td></tr>
+        <tr><td>Grossstadt</td><td>Ab 100.000 Einwohner</td></tr>
+        <tr><td>Millionenstadt</td><td>Ab 1.000.000 Einwohner (Berlin, Hamburg)</td></tr>
+      </table>
+    </div></div>
   </div>
 
   <div class="info-karte">
     <div class="info-kopf stadt-kopf" onclick="toggleInfo(this)">
-      <div class="info-kopf-text">
-        <h3>Merkmale einer Stadt</h3>
-        <p>Was es in einer Stadt gibt</p>
-      </div>
+      <div class="info-kopf-text"><h3>Merkmale einer Stadt</h3><p>Was es in einer Stadt gibt</p></div>
       <div class="info-pfeil offen">&#9660;</div>
     </div>
-    <div class="info-koerper offen">
-      <div class="info-inhalt">
-        <div class="abschnitt-titel">Verwaltung und Recht</div>
-        <div class="chips">
-          <span class="chip braun">Rathaus / Stadtrat</span>
-          <span class="chip braun">Buergermeister</span>
-          <span class="chip braun">Polizei</span>
-          <span class="chip braun">Gericht</span>
-          <span class="chip braun">Finanzamt</span>
-        </div>
-        <div class="abschnitt-titel">Versorgung und Infrastruktur</div>
-        <div class="chips">
-          <span class="chip blau">Wasserwerk</span>
-          <span class="chip blau">Klaeranlagen</span>
-          <span class="chip blau">Stromversorgung</span>
-          <span class="chip blau">Muellanfuhr</span>
-          <span class="chip blau">Feuerwehr</span>
-          <span class="chip blau">Krankenhaus</span>
-        </div>
-        <div class="abschnitt-titel">Bildung</div>
-        <div class="chips">
-          <span class="chip gruen">Grundschulen</span>
-          <span class="chip gruen">Gymnasium</span>
-          <span class="chip gruen">Realschule</span>
-          <span class="chip gruen">Berufsschule</span>
-          <span class="chip gruen">Volkshochschule</span>
-          <span class="chip gruen">Bibliothek</span>
-        </div>
-        <div class="abschnitt-titel">Wirtschaft und Einkauf</div>
-        <div class="chips">
-          <span class="chip braun">Marktplatz</span>
-          <span class="chip braun">Geschaefte / Einkaufszentrum</span>
-          <span class="chip braun">Banken</span>
-          <span class="chip braun">Betriebe und Fabriken</span>
-          <span class="chip braun">Wochenmarkt</span>
-        </div>
-        <div class="abschnitt-titel">Freizeit und Kultur</div>
-        <div class="chips">
-          <span class="chip lila">Theater / Kino</span>
-          <span class="chip lila">Museum</span>
-          <span class="chip lila">Sportvereine</span>
-          <span class="chip lila">Schwimmbad</span>
-          <span class="chip lila">Stadtpark</span>
-          <span class="chip lila">Restaurants / Cafes</span>
-        </div>
-        <div class="abschnitt-titel">Verkehr</div>
-        <div class="chips">
-          <span class="chip blau">Buslinien</span>
-          <span class="chip blau">Bahnhof</span>
-          <span class="chip blau">Strassennetz</span>
-          <span class="chip blau">Parkplaetze / Parkhaeuser</span>
-        </div>
-        <div class="hinweis braun">
-          Merksatz: Eine Stadt versorgt nicht nur ihre eigenen Einwohner, sondern auch die Menschen aus dem Umland. Sie ist ein Zentrum fuer die ganze Region.
-        </div>
-      </div>
-    </div>
+    <div class="info-koerper offen"><div class="info-inhalt">
+      <div class="abschnitt-titel">Verwaltung &amp; Recht</div>
+      <div class="chips"><span class="chip braun">Rathaus</span><span class="chip braun">Buergermeister</span><span class="chip braun">Polizei</span><span class="chip braun">Gericht</span><span class="chip braun">Finanzamt</span></div>
+      <div class="abschnitt-titel">Versorgung &amp; Infrastruktur</div>
+      <div class="chips"><span class="chip blau">Wasserwerk</span><span class="chip blau">Klaeranlagen</span><span class="chip blau">Feuerwehr</span><span class="chip blau">Krankenhaus</span><span class="chip blau">Muellanfuhr</span></div>
+      <div class="abschnitt-titel">Bildung</div>
+      <div class="chips"><span class="chip gruen">Grundschule</span><span class="chip gruen">Gymnasium</span><span class="chip gruen">Realschule</span><span class="chip gruen">Berufsschule</span><span class="chip gruen">Bibliothek</span></div>
+      <div class="abschnitt-titel">Wirtschaft &amp; Einkauf</div>
+      <div class="chips"><span class="chip braun">Marktplatz</span><span class="chip braun">Geschaefte</span><span class="chip braun">Banken</span><span class="chip braun">Betriebe</span><span class="chip braun">Wochenmarkt</span></div>
+      <div class="abschnitt-titel">Freizeit &amp; Kultur</div>
+      <div class="chips"><span class="chip lila">Theater</span><span class="chip lila">Kino</span><span class="chip lila">Museum</span><span class="chip lila">Sportvereine</span><span class="chip lila">Stadtpark</span></div>
+      <div class="abschnitt-titel">Verkehr</div>
+      <div class="chips"><span class="chip blau">Buslinien</span><span class="chip blau">Bahnhof</span><span class="chip blau">Strassennetz</span><span class="chip blau">Parkhaeuser</span></div>
+      <div class="hinweis braun">Merksatz: Eine Stadt versorgt nicht nur ihre eigenen Einwohner, sondern auch die Menschen aus dem Umland. Sie ist ein Zentrum fuer die ganze Region.</div>
+    </div></div>
   </div>
 
   <div class="info-karte">
     <div class="info-kopf gruen-kopf" onclick="toggleInfo(this)">
-      <div class="info-kopf-text">
-        <h3>Stadtgliederung</h3>
-        <p>Wie eine Stadt von innen nach aussen aufgebaut ist</p>
-      </div>
+      <div class="info-kopf-text"><h3>Stadtgliederung</h3><p>Aufbau von innen nach aussen</p></div>
       <div class="info-pfeil offen">&#9660;</div>
     </div>
-    <div class="info-koerper offen">
-      <div class="info-inhalt">
-        <table class="fakten">
-          <tr><td>Innenstadt / City</td><td>Kern der Stadt: Geschaefte, Banken, Verwaltung, historische Gebaeude, Fussgaengerzone</td></tr>
-          <tr><td>Wohnviertel</td><td>Wohngebaeude, Schulen, kleine Laeden, ruhiger als die Innenstadt</td></tr>
-          <tr><td>Gewerbegebiet</td><td>Fabriken, Lagerhallen, Einkaufszentren am Stadtrand &ndash; viel Platz, gut erreichbar</td></tr>
-          <tr><td>Stadtrand / Vorstadt</td><td>Uebergang zum Umland: Einfamilienhaeuser, Gruenflaechen, Gartenstadte</td></tr>
-          <tr><td>Umland</td><td>Doerfer und Gemeinden rund um die Stadt, die von der Stadt abhaengig sind (Pendler)</td></tr>
-        </table>
-      </div>
-    </div>
+    <div class="info-koerper offen"><div class="info-inhalt">
+      <table class="fakten">
+        <tr><td>Innenstadt</td><td>Kern: Geschaefte, Banken, Verwaltung, Fussgaengerzone</td></tr>
+        <tr><td>Wohnviertel</td><td>Wohngebaeude, Schulen, kleine Laeden, ruhiger</td></tr>
+        <tr><td>Gewerbegebiet</td><td>Fabriken, Lagerhallen am Stadtrand &ndash; viel Platz noetig</td></tr>
+        <tr><td>Stadtrand</td><td>Uebergang zum Umland: Einfamilienhaeuser, Gruenflaechen</td></tr>
+        <tr><td>Umland</td><td>Doerfer rund um die Stadt, Pendler fahren taeglich ein</td></tr>
+      </table>
+    </div></div>
   </div>
 
 </div>
 
-<!-- KLIMA KARTEN -->
+<!-- ===== KLIMA KARTEN ===== -->
 <div class="bereich" id="klima-karten">
   <div class="fortschritt-balken"><div class="fortschritt-fill klima" id="fp-klima" style="width:9%"></div></div>
   <div class="zaehler" id="z-klima">1 / 11</div>
@@ -525,211 +290,473 @@ header p {
   </div>
 </div>
 
-<!-- KLIMA STECKBRIEF -->
+<!-- ===== KLIMA STECKBRIEF ===== -->
 <div class="bereich" id="klima-info">
 
+  <!-- 1. Wetter vs. Klima -->
   <div class="info-karte">
     <div class="info-kopf klima-kopf" onclick="toggleInfo(this)">
-      <div class="info-kopf-text">
-        <h3>Wetter vs. Klima</h3>
-        <p>Der wichtigste Grundunterschied</p>
-      </div>
+      <div class="info-kopf-text"><h3>Wetter vs. Klima</h3><p>Der wichtigste Grundunterschied</p></div>
       <div class="info-pfeil offen">&#9660;</div>
     </div>
-    <div class="info-koerper offen">
-      <div class="info-inhalt">
-        <table class="fakten">
-          <tr><td>Wetter</td><td>Der aktuelle Zustand der Atmosphaere an einem bestimmten Ort zu einem bestimmten Zeitpunkt. Aendert sich taeglich oder stuendlich.</td></tr>
-          <tr><td>Witterung</td><td>Der Wettercharakter ueber mehrere Tage oder Wochen (z.B. "nasse Witterung im Oktober").</td></tr>
-          <tr><td>Klima</td><td>Der durchschnittliche Wetterzustand eines Ortes ueber mindestens 30 Jahre. Das Klima aendert sich sehr langsam.</td></tr>
-        </table>
-        <div class="hinweis blau">
-          Merksatz: Das Wetter ist, was du anziehst. Das Klima ist, was du im Schrank hast. Kurz: Wetter = heute, Klima = immer.
-        </div>
-        <div class="abschnitt-titel">Klimaelemente &ndash; Was gemessen wird</div>
-        <div class="chips">
-          <span class="chip blau">Temperatur (Grad Celsius)</span>
-          <span class="chip blau">Niederschlag (mm)</span>
-          <span class="chip blau">Luftfeuchtigkeit (%)</span>
-          <span class="chip blau">Windstaerke und -richtung</span>
-          <span class="chip blau">Sonnenstunden</span>
-          <span class="chip blau">Luftdruck (hPa)</span>
-        </div>
-      </div>
-    </div>
+    <div class="info-koerper offen"><div class="info-inhalt">
+      <table class="fakten">
+        <tr><td>Wetter</td><td>Aktueller Zustand der Atmosphaere an einem Ort. Aendert sich taeglich oder stuendlich.</td></tr>
+        <tr><td>Witterung</td><td>Wettercharakter ueber mehrere Tage oder Wochen (z.B. "nasse Witterung im Oktober").</td></tr>
+        <tr><td>Klima</td><td>Durchschnittlicher Wetterzustand ueber mindestens 30 Jahre. Aendert sich sehr langsam.</td></tr>
+      </table>
+      <div class="hinweis blau">Merksatz: Das Wetter ist, was du anziehst. Das Klima ist, was du im Schrank hast.</div>
+    </div></div>
   </div>
 
+  <!-- 2. Klimaelemente NEU -->
+  <div class="info-karte">
+    <div class="info-kopf rot-kopf" onclick="toggleInfo(this)">
+      <div class="info-kopf-text"><h3>Klimaelemente &ndash; Messung &amp; Einheiten</h3><p>Was das Klima beeinflusst, wie es gemessen wird</p></div>
+      <div class="info-pfeil offen">&#9660;</div>
+    </div>
+    <div class="info-koerper offen"><div class="info-inhalt">
+      <table class="element-tabelle">
+        <tr>
+          <th>Element</th>
+          <th>SI-Einheit</th>
+          <th>Messgerat &amp; Methode</th>
+          <th>Einfluss auf Klima</th>
+        </tr>
+        <tr>
+          <td>Temperatur</td>
+          <td><span class="si-badge">K / &deg;C</span></td>
+          <td><strong>Thermometer</strong> (Quecksilber, elektronisch). Messung im Schatten, 2 m Hoehe, in Wetterschutzhueschen (Stevenson-Screen).</td>
+          <td>Bestimmt ob Vegetation wachsen kann, ob Wasser fluessig, Eis oder Dampf vorliegt. Treibt Wind und Niederschlag an.</td>
+        </tr>
+        <tr>
+          <td>Niederschlag</td>
+          <td><span class="si-badge">mm (= l/m&sup2;)</span></td>
+          <td><strong>Regenmesser / Ombrometer</strong>. Auffangbehaelter mit definierter Flaeche, Wasserstand in mm abgelesen. 1 mm = 1 Liter pro Quadratmeter.</td>
+          <td>Bestimmt Vegetation, Trinkwasservorrat, Ernte. Praegt ob eine Region Regenwald, Steppe oder Wueste ist.</td>
+        </tr>
+        <tr>
+          <td>Luftdruck</td>
+          <td><span class="si-badge">Pa / hPa</span></td>
+          <td><strong>Barometer</strong> (frueherer: Quecksilbersaeule; heute: Aneroid-Barometer). Normaldruck: 1013,25 hPa auf Meereshoehe.</td>
+          <td>Hoher Druck = stabiles, trockenes Wetter (Hochdruckgebiet). Tiefer Druck = Wind, Wolken, Niederschlag (Tiefdruckgebiet).</td>
+        </tr>
+        <tr>
+          <td>Wind</td>
+          <td><span class="si-badge">m/s / km/h</span></td>
+          <td><strong>Anemometer</strong> (Schalenkreuz-Windmesser) fuer Geschwindigkeit. <strong>Windfahne</strong> fuer Richtung. Beaufort-Skala: 0 (Windstille) bis 12 (Orkan).</td>
+          <td>Verteilt Waerme und Feuchtigkeit ueber die Erde. Erzeugt Meeresstroeme. Bringt Regen- oder Trockenmassen.</td>
+        </tr>
+        <tr>
+          <td>Bewoelkung</td>
+          <td><span class="si-badge">Okta (0&ndash;8)</span></td>
+          <td><strong>Visuelle Beobachtung</strong> oder <strong>Ceilometer</strong> (Lasermessung). Skala 0 (wolkenlos) bis 8 (bedeckt). Okta = Achtel des Himmels.</td>
+          <td>Wolken reflektieren Sonnenlicht (kuehlen) und halten Waerme der Erde zurueck (waermen). Bewoelkung = Niederschlag moeglich.</td>
+        </tr>
+        <tr>
+          <td>Luftfeuchte</td>
+          <td><span class="si-badge">% (rel.)</span></td>
+          <td><strong>Hygrometer</strong> (frueherer: Haarhygrometer; heute: kapazitiv). Angabe als <em>relative Luftfeuchte</em>: 100 % = Luft vollstaendig mit Wasserdampf gesaettigt (Nebel, Regen).</td>
+          <td>Hohe Luftfeuchte + Abkuehlung = Wolken und Niederschlag. Praegt ob eine Region feucht-tropisch oder trocken-arid ist.</td>
+        </tr>
+      </table>
+      <div class="hinweis blau">SI-Einheiten: Das Internationale Einheitensystem legt weltweit einheitliche Masseinheiten fest. Fur Temperatur ist die SI-Basiseinheit Kelvin (K), im Alltag und in Klimadiagrammen wird Grad Celsius (&#176;C) verwendet. Umrechnung: &#176;C = K &minus; 273,15.</div>
+    </div></div>
+  </div>
+
+  <!-- 3. Klimadiagramme lesen -->
   <div class="info-karte">
     <div class="info-kopf lila-kopf" onclick="toggleInfo(this)">
-      <div class="info-kopf-text">
-        <h3>Klimadiagramm lesen</h3>
-        <p>Aufbau und Ablesen Schritt fuer Schritt</p>
-      </div>
+      <div class="info-kopf-text"><h3>Klimadiagramm lesen</h3><p>Aufbau und Ablesen Schritt fuer Schritt</p></div>
       <div class="info-pfeil offen">&#9660;</div>
     </div>
-    <div class="info-koerper offen">
-      <div class="info-inhalt">
-
-        <div class="klima-diagramm">
-          <h4>Beispiel-Klimadiagramm (Gemassigtes Klima, z.B. Stuttgart)</h4>
-          <div class="diagramm-legende">
-            <div class="legende-item"><div class="legende-farbe" style="background:#e74c3c"></div>Temperatur (Linie, Grad C)</div>
-            <div class="legende-item"><div class="legende-farbe" style="background:#3498db"></div>Niederschlag (Balken, mm)</div>
-          </div>
-          <svg class="diagramm-svg" viewBox="0 0 520 220" xmlns="http://www.w3.org/2000/svg">
-            <!-- Hintergrund -->
-            <rect x="45" y="10" width="460" height="170" fill="#f8fbff" rx="4"/>
-            <!-- Gitternetz Temperatur -->
-            <line x1="45" y1="10" x2="505" y2="10" stroke="#ddd" stroke-width="1"/>
-            <line x1="45" y1="52" x2="505" y2="52" stroke="#ddd" stroke-width="1"/>
-            <line x1="45" y1="94" x2="505" y2="94" stroke="#ddd" stroke-width="1"/>
-            <line x1="45" y1="136" x2="505" y2="136" stroke="#ddd" stroke-width="1"/>
-            <line x1="45" y1="180" x2="505" y2="180" stroke="#ccc" stroke-width="1.5"/>
-            <!-- Y-Achse links: Temperatur -->
-            <text x="40" y="14" text-anchor="end" font-size="10" fill="#e74c3c">25</text>
-            <text x="40" y="56" text-anchor="end" font-size="10" fill="#e74c3c">15</text>
-            <text x="40" y="98" text-anchor="end" font-size="10" fill="#e74c3c">5</text>
-            <text x="40" y="140" text-anchor="end" font-size="10" fill="#e74c3c">-5</text>
-            <text x="18" y="100" font-size="10" fill="#e74c3c" transform="rotate(-90,18,100)">Temperatur C</text>
-            <!-- Y-Achse rechts: Niederschlag -->
-            <text x="510" y="14" text-anchor="start" font-size="10" fill="#3498db">100</text>
-            <text x="510" y="56" text-anchor="start" font-size="10" fill="#3498db">75</text>
-            <text x="510" y="98" text-anchor="start" font-size="10" fill="#3498db">50</text>
-            <text x="510" y="140" text-anchor="start" font-size="10" fill="#3498db">25</text>
-            <text x="510" y="182" text-anchor="start" font-size="10" fill="#3498db">0</text>
-            <!-- Monate X-Achse -->
-            <text x="64"  y="196" text-anchor="middle" font-size="10" fill="#555">J</text>
-            <text x="102" y="196" text-anchor="middle" font-size="10" fill="#555">F</text>
-            <text x="140" y="196" text-anchor="middle" font-size="10" fill="#555">M</text>
-            <text x="178" y="196" text-anchor="middle" font-size="10" fill="#555">A</text>
-            <text x="216" y="196" text-anchor="middle" font-size="10" fill="#555">M</text>
-            <text x="254" y="196" text-anchor="middle" font-size="10" fill="#555">J</text>
-            <text x="292" y="196" text-anchor="middle" font-size="10" fill="#555">J</text>
-            <text x="330" y="196" text-anchor="middle" font-size="10" fill="#555">A</text>
-            <text x="368" y="196" text-anchor="middle" font-size="10" fill="#555">S</text>
-            <text x="406" y="196" text-anchor="middle" font-size="10" fill="#555">O</text>
-            <text x="444" y="196" text-anchor="middle" font-size="10" fill="#555">N</text>
-            <text x="482" y="196" text-anchor="middle" font-size="10" fill="#555">D</text>
-            <!-- Niederschlag Balken (mm: Jan=60 Feb=50 Mar=55 Apr=60 Mai=75 Jun=80 Jul=75 Aug=70 Sep=60 Okt=65 Nov=65 Dez=65) -->
-            <!-- Skala: 0mm=180, 100mm=10 => 1mm = 1.7px -->
-            <rect x="48"  y="78"  width="32" height="102" fill="#3498db" opacity="0.6"/>
-            <rect x="86"  y="95"  width="32" height="85"  fill="#3498db" opacity="0.6"/>
-            <rect x="124" y="87"  width="32" height="93"  fill="#3498db" opacity="0.6"/>
-            <rect x="162" y="78"  width="32" height="102" fill="#3498db" opacity="0.6"/>
-            <rect x="200" y="52"  width="32" height="128" fill="#3498db" opacity="0.6"/>
-            <rect x="238" y="44"  width="32" height="136" fill="#3498db" opacity="0.6"/>
-            <rect x="276" y="52"  width="32" height="128" fill="#3498db" opacity="0.6"/>
-            <rect x="314" y="61"  width="32" height="119" fill="#3498db" opacity="0.6"/>
-            <rect x="352" y="78"  width="32" height="102" fill="#3498db" opacity="0.6"/>
-            <rect x="390" y="69"  width="32" height="111" fill="#3498db" opacity="0.6"/>
-            <rect x="428" y="69"  width="32" height="111" fill="#3498db" opacity="0.6"/>
-            <rect x="466" y="69"  width="32" height="111" fill="#3498db" opacity="0.6"/>
-            <!-- Temperaturlinie (Skala: 0C=136, 25C=10 => 1C=5.04px) -->
-            <!-- Werte: Jan=2 Feb=3 Mar=7 Apr=11 Mai=15 Jun=18 Jul=20 Aug=20 Sep=16 Okt=11 Nov=6 Dez=3 -->
-            <polyline
-              points="64,126 102,121 140,101 178,81 216,61 254,45 292,35 330,35 368,55 406,81 444,106 482,121"
-              fill="none" stroke="#e74c3c" stroke-width="2.5" stroke-linejoin="round"/>
-            <!-- Punkte auf der Linie -->
-            <circle cx="64"  cy="126" r="4" fill="#e74c3c"/>
-            <circle cx="102" cy="121" r="4" fill="#e74c3c"/>
-            <circle cx="140" cy="101" r="4" fill="#e74c3c"/>
-            <circle cx="178" cy="81"  r="4" fill="#e74c3c"/>
-            <circle cx="216" cy="61"  r="4" fill="#e74c3c"/>
-            <circle cx="254" cy="45"  r="4" fill="#e74c3c"/>
-            <circle cx="292" cy="35"  r="4" fill="#e74c3c"/>
-            <circle cx="330" cy="35"  r="4" fill="#e74c3c"/>
-            <circle cx="368" cy="55"  r="4" fill="#e74c3c"/>
-            <circle cx="406" cy="81"  r="4" fill="#e74c3c"/>
-            <circle cx="444" cy="106" r="4" fill="#e74c3c"/>
-            <circle cx="482" cy="121" r="4" fill="#e74c3c"/>
-            <!-- Achsen -->
-            <line x1="45" y1="10" x2="45" y2="180" stroke="#999" stroke-width="1.5"/>
-            <line x1="505" y1="10" x2="505" y2="180" stroke="#999" stroke-width="1.5"/>
-          </svg>
-          <div class="diagramm-hinweis">J=Jan, F=Feb, M=Mar, A=Apr, M=Mai, J=Jun, J=Jul, A=Aug, S=Sep, O=Okt, N=Nov, D=Dez</div>
-        </div>
-
-        <div class="abschnitt-titel">Aufbau des Klimadiagramms</div>
-        <table class="fakten">
-          <tr><td>X-Achse</td><td>Die 12 Monate des Jahres (Jan bis Dez)</td></tr>
-          <tr><td>Y-Achse links</td><td>Temperatur in Grad Celsius (C) &ndash; fuer die rote Linie</td></tr>
-          <tr><td>Y-Achse rechts</td><td>Niederschlag in Millimeter (mm) &ndash; fuer die blauen Balken</td></tr>
-          <tr><td>Rote Linie</td><td>Monatliche Durchschnittstemperatur &ndash; je hoeher die Linie, desto waermer</td></tr>
-          <tr><td>Blaue Balken</td><td>Monatlicher Niederschlag in mm &ndash; je hoeher der Balken, desto mehr Regen/Schnee</td></tr>
-        </table>
-
-        <div class="abschnitt-titel">So liest man ein Klimadiagramm</div>
-        <table class="fakten">
-          <tr><td>Schritt 1</td><td>Ort und Land ablesen (steht meist als Titel ueber dem Diagramm)</td></tr>
-          <tr><td>Schritt 2</td><td>Waermsten und kaeltesten Monat bestimmen (hoechster / niedrigster Punkt der roten Linie)</td></tr>
-          <tr><td>Schritt 3</td><td>Jahresdurchschnittstemperatur schaetzen (mittlere Lage der roten Linie)</td></tr>
-          <tr><td>Schritt 4</td><td>Regenreichsten und trockensten Monat bestimmen (hoechster / niedrigster blauer Balken)</td></tr>
-          <tr><td>Schritt 5</td><td>Regenzeit und Trockenzeit erkennen (mehrere hohe / niedrige Balken hintereinander)</td></tr>
-          <tr><td>Schritt 6</td><td>Klimatyp benennen (gemaessigt, tropisch, arid...)</td></tr>
-        </table>
-        <div class="hinweis blau">
-          Tipp fuer die Arbeit: Immer erst die Achsenbeschriftung lesen, DANN die Werte ablesen. Viele Fehler entstehen dadurch, dass man Temperatur- und Niederschlagsskala verwechselt.
-        </div>
-      </div>
-    </div>
+    <div class="info-koerper offen"><div class="info-inhalt">
+      <table class="fakten">
+        <tr><td>X-Achse</td><td>Die 12 Monate des Jahres (Jan bis Dez)</td></tr>
+        <tr><td>Y-Achse links</td><td>Temperatur in &#176;C &ndash; fuer die rote Linie</td></tr>
+        <tr><td>Y-Achse rechts</td><td>Niederschlag in mm &ndash; fuer die blauen Balken</td></tr>
+        <tr><td>Rote Linie</td><td>Monatliche Durchschnittstemperatur: je hoeher, desto waermer</td></tr>
+        <tr><td>Blaue Balken</td><td>Monatlicher Niederschlag in mm: je hoeher, desto mehr Regen</td></tr>
+      </table>
+      <div class="abschnitt-titel">So liest man ein Klimadiagramm &ndash; 6 Schritte</div>
+      <table class="fakten">
+        <tr><td>Schritt 1</td><td>Ort, Land und Hoehe ueber Meeresspiegel ablesen (steht als Titel)</td></tr>
+        <tr><td>Schritt 2</td><td>Waermsten und kaeltesten Monat bestimmen (hoechster / tiefster Punkt der roten Linie)</td></tr>
+        <tr><td>Schritt 3</td><td>Jahresdurchschnittstemperatur schaetzen</td></tr>
+        <tr><td>Schritt 4</td><td>Regenreichsten und trockensten Monat bestimmen (hoechster / niedrigster blauer Balken)</td></tr>
+        <tr><td>Schritt 5</td><td>Regenzeit und Trockenzeit erkennen</td></tr>
+        <tr><td>Schritt 6</td><td>Klimatyp benennen (gemaessigt, tropisch, arid...)</td></tr>
+      </table>
+      <div class="hinweis blau">Tipp: Immer erst die Achsenbeschriftung lesen, DANN Werte ablesen. Haeufiger Fehler: Temperatur- und Niederschlagsskala verwechseln.</div>
+    </div></div>
   </div>
 
+  <!-- 4. Drei Beispieldiagramme: Stuttgart / Rottweil / Klippeneck -->
   <div class="info-karte">
     <div class="info-kopf klima-kopf" onclick="toggleInfo(this)">
-      <div class="info-kopf-text">
-        <h3>Klimazonen der Erde</h3>
-        <p>Die wichtigsten Klimatypen</p>
-      </div>
+      <div class="info-kopf-text"><h3>Klimadiagramme &ndash; Vergleich Region</h3><p>Stuttgart &bull; Rottweil &bull; Klippeneck &ndash; Hoeheneffekt sichtbar</p></div>
       <div class="info-pfeil offen">&#9660;</div>
     </div>
-    <div class="info-koerper offen">
-      <div class="info-inhalt">
-        <table class="fakten">
-          <tr><td>Tropisches Klima</td><td>Ganzjaehrig heiss (ueber 20 C), sehr viel Regen. Naehe zum Aequator. Regenwald.</td></tr>
-          <tr><td>Wuesten- / Arides Klima</td><td>Sehr heiss und trocken, kaum Regen. Wenige Pflanzen. Sahara, Arabien.</td></tr>
-          <tr><td>Gemaessigtes Klima</td><td>Vier Jahreszeiten, milde Temperaturen, gleichmaessig Regen. Europa, z.B. Deutschland.</td></tr>
-          <tr><td>Kontinentales Klima</td><td>Grosse Temperaturschwankungen (heiss im Sommer, sehr kalt im Winter). Russland, Kanada.</td></tr>
-          <tr><td>Polares Klima</td><td>Ganzjaehrig kalt, wenig Niederschlag (aber als Schnee). Arktis, Antarktis.</td></tr>
-        </table>
-        <div class="hinweis blau">
-          Faustregel: Je naeher am Aequator, desto waermer und feuchter. Je naeher an den Polen, desto kaelter. Die Klimazonen verlaufen in Guertelform um die Erde.
+    <div class="info-koerper offen"><div class="info-inhalt">
+
+      <div class="diagramm-container">
+        <div class="diagramm-tabs">
+          <button class="diag-tab aktiv" onclick="zeigeDiag('reg', 'stgt', this)">Stuttgart (245 m)</button>
+          <button class="diag-tab" onclick="zeigeDiag('reg', 'rottweil', this)">Rottweil (588 m)</button>
+          <button class="diag-tab" onclick="zeigeDiag('reg', 'klipp', this)">Klippeneck (973 m)</button>
+        </div>
+
+        <!-- Stuttgart -->
+        <div class="diagramm-box sichtbar" id="reg-stgt">
+          <div class="klima-diagramm">
+            <h4>Stuttgart</h4>
+            <div class="ort-info">245 m ueber Meeresspiegel &bull; Jahresmittel: ca. 10,5 &#176;C &bull; Jahresniederschlag: ca. 680 mm</div>
+            <div class="diagramm-legende">
+              <div class="legende-item"><div class="legende-farbe" style="background:#e74c3c"></div>Temperatur (&#176;C)</div>
+              <div class="legende-item"><div class="legende-farbe" style="background:#3498db"></div>Niederschlag (mm)</div>
+            </div>
+            <svg class="diagramm-svg" viewBox="0 0 520 210" xmlns="http://www.w3.org/2000/svg">
+              <!-- Temp: Jan=2 Feb=3 Mar=7 Apr=11 Mai=15 Jun=18 Jul=20 Aug=20 Sep=16 Okt=11 Nov=6 Dez=3 -->
+              <!-- NS:  Jan=47 Feb=43 Mar=52 Apr=58 Mai=72 Jun=78 Jul=70 Aug=65 Sep=56 Okt=60 Nov=58 Dez=53 -->
+              <!-- SVG: x=45..505 (460px / 12 = 38.3px pro Monat), y Temp: 0C=136, 25C=10, 1C=5.04px; NS: 0=180, 100=10, 1mm=1.7px -->
+              <rect x="45" y="10" width="460" height="170" fill="#f8fbff" rx="4"/>
+              <line x1="45" y1="10" x2="505" y2="10" stroke="#ddd" stroke-width="1"/>
+              <line x1="45" y1="52" x2="505" y2="52" stroke="#ddd" stroke-width="1"/>
+              <line x1="45" y1="94" x2="505" y2="94" stroke="#ddd" stroke-width="1"/>
+              <line x1="45" y1="136" x2="505" y2="136" stroke="#ddd" stroke-width="1"/>
+              <line x1="45" y1="180" x2="505" y2="180" stroke="#ccc" stroke-width="1.5"/>
+              <text x="40" y="14" text-anchor="end" font-size="10" fill="#e74c3c">25</text>
+              <text x="40" y="56" text-anchor="end" font-size="10" fill="#e74c3c">15</text>
+              <text x="40" y="98" text-anchor="end" font-size="10" fill="#e74c3c">5</text>
+              <text x="40" y="140" text-anchor="end" font-size="10" fill="#e74c3c">-5</text>
+              <text x="510" y="14" text-anchor="start" font-size="10" fill="#3498db">100</text>
+              <text x="510" y="56" text-anchor="start" font-size="10" fill="#3498db">75</text>
+              <text x="510" y="98" text-anchor="start" font-size="10" fill="#3498db">50</text>
+              <text x="510" y="140" text-anchor="start" font-size="10" fill="#3498db">25</text>
+              <text x="510" y="182" text-anchor="start" font-size="10" fill="#3498db">0</text>
+              <text x="64" y="196" text-anchor="middle" font-size="10" fill="#555">J</text><text x="102" y="196" text-anchor="middle" font-size="10" fill="#555">F</text><text x="140" y="196" text-anchor="middle" font-size="10" fill="#555">M</text><text x="178" y="196" text-anchor="middle" font-size="10" fill="#555">A</text><text x="216" y="196" text-anchor="middle" font-size="10" fill="#555">M</text><text x="254" y="196" text-anchor="middle" font-size="10" fill="#555">J</text><text x="292" y="196" text-anchor="middle" font-size="10" fill="#555">J</text><text x="330" y="196" text-anchor="middle" font-size="10" fill="#555">A</text><text x="368" y="196" text-anchor="middle" font-size="10" fill="#555">S</text><text x="406" y="196" text-anchor="middle" font-size="10" fill="#555">O</text><text x="444" y="196" text-anchor="middle" font-size="10" fill="#555">N</text><text x="482" y="196" text-anchor="middle" font-size="10" fill="#555">D</text>
+              <!-- Niederschlag Stuttgart: 47 43 52 58 72 78 70 65 56 60 58 53 -->
+              <rect x="48" y="100" width="32" height="80" fill="#3498db" opacity="0.6"/>
+              <rect x="86" y="107" width="32" height="73" fill="#3498db" opacity="0.6"/>
+              <rect x="124" y="92" width="32" height="88" fill="#3498db" opacity="0.6"/>
+              <rect x="162" y="81" width="32" height="99" fill="#3498db" opacity="0.6"/>
+              <rect x="200" y="58" width="32" height="122" fill="#3498db" opacity="0.6"/>
+              <rect x="238" y="47" width="32" height="133" fill="#3498db" opacity="0.6"/>
+              <rect x="276" y="61" width="32" height="119" fill="#3498db" opacity="0.6"/>
+              <rect x="314" y="70" width="32" height="110" fill="#3498db" opacity="0.6"/>
+              <rect x="352" y="85" width="32" height="95" fill="#3498db" opacity="0.6"/>
+              <rect x="390" y="78" width="32" height="102" fill="#3498db" opacity="0.6"/>
+              <rect x="428" y="81" width="32" height="99" fill="#3498db" opacity="0.6"/>
+              <rect x="466" y="90" width="32" height="90" fill="#3498db" opacity="0.6"/>
+              <!-- Temperaturlinie Stuttgart: 2 3 7 11 15 18 20 20 16 11 6 3 -->
+              <polyline points="64,126 102,121 140,101 178,81 216,61 254,45 292,35 330,35 368,55 406,81 444,106 482,121" fill="none" stroke="#e74c3c" stroke-width="2.5" stroke-linejoin="round"/>
+              <circle cx="64" cy="126" r="4" fill="#e74c3c"/><circle cx="102" cy="121" r="4" fill="#e74c3c"/><circle cx="140" cy="101" r="4" fill="#e74c3c"/><circle cx="178" cy="81" r="4" fill="#e74c3c"/><circle cx="216" cy="61" r="4" fill="#e74c3c"/><circle cx="254" cy="45" r="4" fill="#e74c3c"/><circle cx="292" cy="35" r="4" fill="#e74c3c"/><circle cx="330" cy="35" r="4" fill="#e74c3c"/><circle cx="368" cy="55" r="4" fill="#e74c3c"/><circle cx="406" cy="81" r="4" fill="#e74c3c"/><circle cx="444" cy="106" r="4" fill="#e74c3c"/><circle cx="482" cy="121" r="4" fill="#e74c3c"/>
+              <line x1="45" y1="10" x2="45" y2="180" stroke="#999" stroke-width="1.5"/>
+              <line x1="505" y1="10" x2="505" y2="180" stroke="#999" stroke-width="1.5"/>
+            </svg>
+            <div class="klima-fakten">
+              <div class="klima-fakt"><div class="wert">20 &#176;C</div><div class="label">Waermster Monat (Jul)</div></div>
+              <div class="klima-fakt"><div class="wert">2 &#176;C</div><div class="label">Kaeltester Monat (Jan)</div></div>
+              <div class="klima-fakt"><div class="wert">78 mm</div><div class="label">Meister Regen (Jun)</div></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Rottweil -->
+        <div class="diagramm-box" id="reg-rottweil">
+          <div class="klima-diagramm">
+            <h4>Rottweil</h4>
+            <div class="ort-info">588 m ueber Meeresspiegel &bull; Jahresmittel: ca. 8,2 &#176;C &bull; Jahresniederschlag: ca. 1.090 mm</div>
+            <div class="diagramm-legende">
+              <div class="legende-item"><div class="legende-farbe" style="background:#e74c3c"></div>Temperatur (&#176;C)</div>
+              <div class="legende-item"><div class="legende-farbe" style="background:#3498db"></div>Niederschlag (mm)</div>
+            </div>
+            <svg class="diagramm-svg" viewBox="0 0 520 210" xmlns="http://www.w3.org/2000/svg">
+              <!-- Temp: Jan=-1 Feb=0 Mar=4 Apr=8 Mai=13 Jun=16 Jul=18 Aug=17 Sep=13 Okt=8 Nov=3 Dez=0 -->
+              <!-- NS:  Jan=77 Feb=68 Mar=75 Apr=85 Mai=121 Jun=110 Jul=100 Aug=95 Sep=82 Okt=88 Nov=95 Dez=88 -->
+              <!-- NS Skala: 0=180, 150=10, 1mm=1.133px -->
+              <rect x="45" y="10" width="460" height="170" fill="#f8fbff" rx="4"/>
+              <line x1="45" y1="10" x2="505" y2="10" stroke="#ddd" stroke-width="1"/>
+              <line x1="45" y1="52" x2="505" y2="52" stroke="#ddd" stroke-width="1"/>
+              <line x1="45" y1="94" x2="505" y2="94" stroke="#ddd" stroke-width="1"/>
+              <line x1="45" y1="136" x2="505" y2="136" stroke="#ddd" stroke-width="1"/>
+              <line x1="45" y1="180" x2="505" y2="180" stroke="#ccc" stroke-width="1.5"/>
+              <text x="40" y="14" text-anchor="end" font-size="10" fill="#e74c3c">25</text>
+              <text x="40" y="56" text-anchor="end" font-size="10" fill="#e74c3c">15</text>
+              <text x="40" y="98" text-anchor="end" font-size="10" fill="#e74c3c">5</text>
+              <text x="40" y="140" text-anchor="end" font-size="10" fill="#e74c3c">-5</text>
+              <text x="510" y="14" text-anchor="start" font-size="10" fill="#3498db">150</text>
+              <text x="510" y="56" text-anchor="start" font-size="10" fill="#3498db">113</text>
+              <text x="510" y="98" text-anchor="start" font-size="10" fill="#3498db">75</text>
+              <text x="510" y="140" text-anchor="start" font-size="10" fill="#3498db">38</text>
+              <text x="510" y="182" text-anchor="start" font-size="10" fill="#3498db">0</text>
+              <text x="64" y="196" text-anchor="middle" font-size="10" fill="#555">J</text><text x="102" y="196" text-anchor="middle" font-size="10" fill="#555">F</text><text x="140" y="196" text-anchor="middle" font-size="10" fill="#555">M</text><text x="178" y="196" text-anchor="middle" font-size="10" fill="#555">A</text><text x="216" y="196" text-anchor="middle" font-size="10" fill="#555">M</text><text x="254" y="196" text-anchor="middle" font-size="10" fill="#555">J</text><text x="292" y="196" text-anchor="middle" font-size="10" fill="#555">J</text><text x="330" y="196" text-anchor="middle" font-size="10" fill="#555">A</text><text x="368" y="196" text-anchor="middle" font-size="10" fill="#555">S</text><text x="406" y="196" text-anchor="middle" font-size="10" fill="#555">O</text><text x="444" y="196" text-anchor="middle" font-size="10" fill="#555">N</text><text x="482" y="196" text-anchor="middle" font-size="10" fill="#555">D</text>
+              <!-- NS Rottweil: 77 68 75 85 121 110 100 95 82 88 95 88 (Skala 150mm=170px, 1mm=1.133px) -->
+              <rect x="48" y="93" width="32" height="87" fill="#3498db" opacity="0.6"/>
+              <rect x="86" y="103" width="32" height="77" fill="#3498db" opacity="0.6"/>
+              <rect x="124" y="95" width="32" height="85" fill="#3498db" opacity="0.6"/>
+              <rect x="162" y="84" width="32" height="96" fill="#3498db" opacity="0.6"/>
+              <rect x="200" y="43" width="32" height="137" fill="#3498db" opacity="0.6"/>
+              <rect x="238" y="55" width="32" height="125" fill="#3498db" opacity="0.6"/>
+              <rect x="276" y="67" width="32" height="113" fill="#3498db" opacity="0.6"/>
+              <rect x="314" y="72" width="32" height="108" fill="#3498db" opacity="0.6"/>
+              <rect x="352" y="87" width="32" height="93" fill="#3498db" opacity="0.6"/>
+              <rect x="390" y="80" width="32" height="100" fill="#3498db" opacity="0.6"/>
+              <rect x="428" y="72" width="32" height="108" fill="#3498db" opacity="0.6"/>
+              <rect x="466" y="80" width="32" height="100" fill="#3498db" opacity="0.6"/>
+              <!-- Temp Rottweil: -1 0 4 8 13 16 18 17 13 8 3 0 (Skala: 0C=136, 1C=5.04px, -5C=161) -->
+              <polyline points="64,141 102,136 140,116 178,96 216,71 254,55 292,45 330,50 368,71 406,96 444,121 482,136" fill="none" stroke="#e74c3c" stroke-width="2.5" stroke-linejoin="round"/>
+              <circle cx="64" cy="141" r="4" fill="#e74c3c"/><circle cx="102" cy="136" r="4" fill="#e74c3c"/><circle cx="140" cy="116" r="4" fill="#e74c3c"/><circle cx="178" cy="96" r="4" fill="#e74c3c"/><circle cx="216" cy="71" r="4" fill="#e74c3c"/><circle cx="254" cy="55" r="4" fill="#e74c3c"/><circle cx="292" cy="45" r="4" fill="#e74c3c"/><circle cx="330" cy="50" r="4" fill="#e74c3c"/><circle cx="368" cy="71" r="4" fill="#e74c3c"/><circle cx="406" cy="96" r="4" fill="#e74c3c"/><circle cx="444" cy="121" r="4" fill="#e74c3c"/><circle cx="482" cy="136" r="4" fill="#e74c3c"/>
+              <line x1="45" y1="10" x2="45" y2="180" stroke="#999" stroke-width="1.5"/>
+              <line x1="505" y1="10" x2="505" y2="180" stroke="#999" stroke-width="1.5"/>
+            </svg>
+            <div class="klima-fakten">
+              <div class="klima-fakt"><div class="wert">18 &#176;C</div><div class="label">Waermster Monat (Jul)</div></div>
+              <div class="klima-fakt"><div class="wert">-1 &#176;C</div><div class="label">Kaeltester Monat (Jan)</div></div>
+              <div class="klima-fakt"><div class="wert">121 mm</div><div class="label">Meister Regen (Mai)</div></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Klippeneck -->
+        <div class="diagramm-box" id="reg-klipp">
+          <div class="klima-diagramm">
+            <h4>Klippeneck (Schwaebische Alb)</h4>
+            <div class="ort-info">973 m ueber Meeresspiegel &bull; Jahresmittel: ca. 5,5 &#176;C &bull; Jahresniederschlag: ca. 1.200 mm</div>
+            <div class="diagramm-legende">
+              <div class="legende-item"><div class="legende-farbe" style="background:#e74c3c"></div>Temperatur (&#176;C)</div>
+              <div class="legende-item"><div class="legende-farbe" style="background:#3498db"></div>Niederschlag (mm)</div>
+            </div>
+            <svg class="diagramm-svg" viewBox="0 0 520 210" xmlns="http://www.w3.org/2000/svg">
+              <!-- Temp: Jan=-4 Feb=-3 Mar=1 Apr=5 Mai=10 Jun=13 Jul=15 Aug=15 Sep=11 Okt=6 Nov=1 Dez=-2 -->
+              <!-- NS:  Jan=85 Feb=75 Mar=85 Apr=95 Mai=135 Jun=125 Jul=115 Aug=110 Sep=95 Okt=100 Nov=105 Dez=95 -->
+              <rect x="45" y="10" width="460" height="170" fill="#f8fbff" rx="4"/>
+              <line x1="45" y1="10" x2="505" y2="10" stroke="#ddd" stroke-width="1"/>
+              <line x1="45" y1="52" x2="505" y2="52" stroke="#ddd" stroke-width="1"/>
+              <line x1="45" y1="94" x2="505" y2="94" stroke="#ddd" stroke-width="1"/>
+              <line x1="45" y1="136" x2="505" y2="136" stroke="#ddd" stroke-width="1"/>
+              <line x1="45" y1="180" x2="505" y2="180" stroke="#ccc" stroke-width="1.5"/>
+              <text x="40" y="14" text-anchor="end" font-size="10" fill="#e74c3c">25</text>
+              <text x="40" y="56" text-anchor="end" font-size="10" fill="#e74c3c">15</text>
+              <text x="40" y="98" text-anchor="end" font-size="10" fill="#e74c3c">5</text>
+              <text x="40" y="140" text-anchor="end" font-size="10" fill="#e74c3c">-5</text>
+              <text x="510" y="14" text-anchor="start" font-size="10" fill="#3498db">150</text>
+              <text x="510" y="56" text-anchor="start" font-size="10" fill="#3498db">113</text>
+              <text x="510" y="98" text-anchor="start" font-size="10" fill="#3498db">75</text>
+              <text x="510" y="140" text-anchor="start" font-size="10" fill="#3498db">38</text>
+              <text x="510" y="182" text-anchor="start" font-size="10" fill="#3498db">0</text>
+              <text x="64" y="196" text-anchor="middle" font-size="10" fill="#555">J</text><text x="102" y="196" text-anchor="middle" font-size="10" fill="#555">F</text><text x="140" y="196" text-anchor="middle" font-size="10" fill="#555">M</text><text x="178" y="196" text-anchor="middle" font-size="10" fill="#555">A</text><text x="216" y="196" text-anchor="middle" font-size="10" fill="#555">M</text><text x="254" y="196" text-anchor="middle" font-size="10" fill="#555">J</text><text x="292" y="196" text-anchor="middle" font-size="10" fill="#555">J</text><text x="330" y="196" text-anchor="middle" font-size="10" fill="#555">A</text><text x="368" y="196" text-anchor="middle" font-size="10" fill="#555">S</text><text x="406" y="196" text-anchor="middle" font-size="10" fill="#555">O</text><text x="444" y="196" text-anchor="middle" font-size="10" fill="#555">N</text><text x="482" y="196" text-anchor="middle" font-size="10" fill="#555">D</text>
+              <!-- NS Klippeneck (Skala 150mm=170px, 1mm=1.133px): 85 75 85 95 135 125 115 110 95 100 105 95 -->
+              <rect x="48" y="84" width="32" height="96" fill="#3498db" opacity="0.6"/>
+              <rect x="86" y="95" width="32" height="85" fill="#3498db" opacity="0.6"/>
+              <rect x="124" y="84" width="32" height="96" fill="#3498db" opacity="0.6"/>
+              <rect x="162" y="72" width="32" height="108" fill="#3498db" opacity="0.6"/>
+              <rect x="200" y="27" width="32" height="153" fill="#3498db" opacity="0.6"/>
+              <rect x="238" y="39" width="32" height="141" fill="#3498db" opacity="0.6"/>
+              <rect x="276" y="50" width="32" height="130" fill="#3498db" opacity="0.6"/>
+              <rect x="314" y="56" width="32" height="124" fill="#3498db" opacity="0.6"/>
+              <rect x="352" y="72" width="32" height="108" fill="#3498db" opacity="0.6"/>
+              <rect x="390" y="67" width="32" height="113" fill="#3498db" opacity="0.6"/>
+              <rect x="428" y="61" width="32" height="119" fill="#3498db" opacity="0.6"/>
+              <rect x="466" y="72" width="32" height="108" fill="#3498db" opacity="0.6"/>
+              <!-- Temp Klippeneck: -4 -3 1 5 10 13 15 15 11 6 1 -2 (0C=136, 1C=5.04px) -->
+              <polyline points="64,156 102,151 140,131 178,111 216,86 254,70 292,60 330,60 368,80 406,106 444,131 482,146" fill="none" stroke="#e74c3c" stroke-width="2.5" stroke-linejoin="round"/>
+              <circle cx="64" cy="156" r="4" fill="#e74c3c"/><circle cx="102" cy="151" r="4" fill="#e74c3c"/><circle cx="140" cy="131" r="4" fill="#e74c3c"/><circle cx="178" cy="111" r="4" fill="#e74c3c"/><circle cx="216" cy="86" r="4" fill="#e74c3c"/><circle cx="254" cy="70" r="4" fill="#e74c3c"/><circle cx="292" cy="60" r="4" fill="#e74c3c"/><circle cx="330" cy="60" r="4" fill="#e74c3c"/><circle cx="368" cy="80" r="4" fill="#e74c3c"/><circle cx="406" cy="106" r="4" fill="#e74c3c"/><circle cx="444" cy="131" r="4" fill="#e74c3c"/><circle cx="482" cy="146" r="4" fill="#e74c3c"/>
+              <line x1="45" y1="10" x2="45" y2="180" stroke="#999" stroke-width="1.5"/>
+              <line x1="505" y1="10" x2="505" y2="180" stroke="#999" stroke-width="1.5"/>
+            </svg>
+            <div class="klima-fakten">
+              <div class="klima-fakt"><div class="wert">15 &#176;C</div><div class="label">Waermster Monat (Jul/Aug)</div></div>
+              <div class="klima-fakt"><div class="wert">-4 &#176;C</div><div class="label">Kaeltester Monat (Jan)</div></div>
+              <div class="klima-fakt"><div class="wert">135 mm</div><div class="label">Meister Regen (Mai)</div></div>
+            </div>
+          </div>
         </div>
       </div>
-    </div>
+
+      <div class="hinweis gruen">
+        Hoeheneffekt ablesen: Stuttgart (245 m) &rarr; Rottweil (588 m) &rarr; Klippeneck (973 m).<br>
+        Pro 100 m Hoehe sinkt die Temperatur um ca. 0,6 &#176;C (= Temperaturgradient). Der Niederschlag steigt, weil Luft beim Aufsteigen abkuehlt und Wasser kondensiert. Das Klippeneck hat fast doppelt so viel Regen wie Stuttgart, aber 5 &#176;C kaeltere Jahresmitteltemperatur.
+      </div>
+    </div></div>
   </div>
 
-</div>
+  <!-- 5. Deutschland vs. Italien -->
+  <div class="info-karte">
+    <div class="info-kopf gruen-kopf" onclick="toggleInfo(this)">
+      <div class="info-kopf-text"><h3>Vergleich: Deutschland vs. Italien</h3><p>Gemaessigtes Klima vs. Mediterranes Klima</p></div>
+      <div class="info-pfeil offen">&#9660;</div>
+    </div>
+    <div class="info-koerper offen"><div class="info-inhalt">
 
-</div>
+      <div class="vergleich-diag">
+        <!-- Deutschland (Stuttgart) -->
+        <div>
+          <div class="klima-diagramm">
+            <h4>Deutschland &ndash; Stuttgart</h4>
+            <div class="ort-info">Gemaessigtes Klima (Cfb)</div>
+            <div class="diagramm-legende">
+              <div class="legende-item"><div class="legende-farbe" style="background:#e74c3c"></div>Temp (&#176;C)</div>
+              <div class="legende-item"><div class="legende-farbe" style="background:#3498db"></div>NS (mm)</div>
+            </div>
+            <svg class="diagramm-svg" viewBox="0 0 520 200" xmlns="http://www.w3.org/2000/svg">
+              <rect x="45" y="10" width="460" height="160" fill="#f8fbff" rx="4"/>
+              <line x1="45" y1="10" x2="505" y2="10" stroke="#ddd" stroke-width="1"/>
+              <line x1="45" y1="50" x2="505" y2="50" stroke="#ddd" stroke-width="1"/>
+              <line x1="45" y1="90" x2="505" y2="90" stroke="#ddd" stroke-width="1"/>
+              <line x1="45" y1="130" x2="505" y2="130" stroke="#ddd" stroke-width="1"/>
+              <line x1="45" y1="170" x2="505" y2="170" stroke="#ccc" stroke-width="1.5"/>
+              <text x="40" y="14" text-anchor="end" font-size="9" fill="#e74c3c">30</text>
+              <text x="40" y="54" text-anchor="end" font-size="9" fill="#e74c3c">20</text>
+              <text x="40" y="94" text-anchor="end" font-size="9" fill="#e74c3c">10</text>
+              <text x="40" y="134" text-anchor="end" font-size="9" fill="#e74c3c">0</text>
+              <text x="510" y="14" text-anchor="start" font-size="9" fill="#3498db">100</text>
+              <text x="510" y="90" text-anchor="start" font-size="9" fill="#3498db">50</text>
+              <text x="510" y="172" text-anchor="start" font-size="9" fill="#3498db">0</text>
+              <text x="64" y="186" text-anchor="middle" font-size="9" fill="#555">J</text><text x="102" y="186" text-anchor="middle" font-size="9" fill="#555">F</text><text x="140" y="186" text-anchor="middle" font-size="9" fill="#555">M</text><text x="178" y="186" text-anchor="middle" font-size="9" fill="#555">A</text><text x="216" y="186" text-anchor="middle" font-size="9" fill="#555">M</text><text x="254" y="186" text-anchor="middle" font-size="9" fill="#555">J</text><text x="292" y="186" text-anchor="middle" font-size="9" fill="#555">J</text><text x="330" y="186" text-anchor="middle" font-size="9" fill="#555">A</text><text x="368" y="186" text-anchor="middle" font-size="9" fill="#555">S</text><text x="406" y="186" text-anchor="middle" font-size="9" fill="#555">O</text><text x="444" y="186" text-anchor="middle" font-size="9" fill="#555">N</text><text x="482" y="186" text-anchor="middle" font-size="9" fill="#555">D</text>
+              <!-- NS Stuttgart (Skala: 0=170, 100=10, 1mm=1.6px): 47 43 52 58 72 78 70 65 56 60 58 53 -->
+              <rect x="48" y="95" width="32" height="75" fill="#3498db" opacity="0.6"/>
+              <rect x="86" y="101" width="32" height="69" fill="#3498db" opacity="0.6"/>
+              <rect x="124" y="87" width="32" height="83" fill="#3498db" opacity="0.6"/>
+              <rect x="162" y="77" width="32" height="93" fill="#3498db" opacity="0.6"/>
+              <rect x="200" y="55" width="32" height="115" fill="#3498db" opacity="0.6"/>
+              <rect x="238" y="45" width="32" height="125" fill="#3498db" opacity="0.6"/>
+              <rect x="276" y="58" width="32" height="112" fill="#3498db" opacity="0.6"/>
+              <rect x="314" y="66" width="32" height="104" fill="#3498db" opacity="0.6"/>
+              <rect x="352" y="80" width="32" height="90" fill="#3498db" opacity="0.6"/>
+              <rect x="390" y="74" width="32" height="96" fill="#3498db" opacity="0.6"/>
+              <rect x="428" y="77" width="32" height="93" fill="#3498db" opacity="0.6"/>
+              <rect x="466" y="85" width="32" height="85" fill="#3498db" opacity="0.6"/>
+              <!-- Temp Stuttgart (0C=130, 1C=4px): 2 3 7 11 15 18 20 20 16 11 6 3 -->
+              <polyline points="64,122 102,118 140,102 178,86 216,70 254,58 292,50 330,50 368,66 406,86 444,106 482,118" fill="none" stroke="#e74c3c" stroke-width="2" stroke-linejoin="round"/>
+              <circle cx="64" cy="122" r="3" fill="#e74c3c"/><circle cx="102" cy="118" r="3" fill="#e74c3c"/><circle cx="140" cy="102" r="3" fill="#e74c3c"/><circle cx="178" cy="86" r="3" fill="#e74c3c"/><circle cx="216" cy="70" r="3" fill="#e74c3c"/><circle cx="254" cy="58" r="3" fill="#e74c3c"/><circle cx="292" cy="50" r="3" fill="#e74c3c"/><circle cx="330" cy="50" r="3" fill="#e74c3c"/><circle cx="368" cy="66" r="3" fill="#e74c3c"/><circle cx="406" cy="86" r="3" fill="#e74c3c"/><circle cx="444" cy="106" r="3" fill="#e74c3c"/><circle cx="482" cy="118" r="3" fill="#e74c3c"/>
+              <line x1="45" y1="10" x2="45" y2="170" stroke="#999" stroke-width="1.5"/>
+              <line x1="505" y1="10" x2="505" y2="170" stroke="#999" stroke-width="1.5"/>
+            </svg>
+            <div class="klima-fakten">
+              <div class="klima-fakt"><div class="wert">20 &#176;C</div><div class="label">Sommermittel</div></div>
+              <div class="klima-fakt"><div class="wert">2 &#176;C</div><div class="label">Wintermittel</div></div>
+              <div class="klima-fakt"><div class="wert">gleichm.</div><div class="label">Regen verteilt</div></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Italien (Rom) -->
+        <div>
+          <div class="klima-diagramm">
+            <h4>Italien &ndash; Rom</h4>
+            <div class="ort-info">Mediterranes Klima (Csa)</div>
+            <div class="diagramm-legende">
+              <div class="legende-item"><div class="legende-farbe" style="background:#e74c3c"></div>Temp (&#176;C)</div>
+              <div class="legende-item"><div class="legende-farbe" style="background:#3498db"></div>NS (mm)</div>
+            </div>
+            <svg class="diagramm-svg" viewBox="0 0 520 200" xmlns="http://www.w3.org/2000/svg">
+              <!-- Temp Rom: Jan=8 Feb=9 Mar=12 Apr=15 Mai=19 Jun=24 Jul=27 Aug=27 Sep=23 Okt=17 Nov=12 Dez=9 -->
+              <!-- NS Rom: Jan=75 Feb=65 Mar=60 Apr=55 Mai=42 Jun=18 Jul=12 Aug=18 Sep=55 Okt=95 Nov=95 Dez=78 -->
+              <rect x="45" y="10" width="460" height="160" fill="#fff8f0" rx="4"/>
+              <line x1="45" y1="10" x2="505" y2="10" stroke="#ddd" stroke-width="1"/>
+              <line x1="45" y1="50" x2="505" y2="50" stroke="#ddd" stroke-width="1"/>
+              <line x1="45" y1="90" x2="505" y2="90" stroke="#ddd" stroke-width="1"/>
+              <line x1="45" y1="130" x2="505" y2="130" stroke="#ddd" stroke-width="1"/>
+              <line x1="45" y1="170" x2="505" y2="170" stroke="#ccc" stroke-width="1.5"/>
+              <text x="40" y="14" text-anchor="end" font-size="9" fill="#e74c3c">30</text>
+              <text x="40" y="54" text-anchor="end" font-size="9" fill="#e74c3c">20</text>
+              <text x="40" y="94" text-anchor="end" font-size="9" fill="#e74c3c">10</text>
+              <text x="40" y="134" text-anchor="end" font-size="9" fill="#e74c3c">0</text>
+              <text x="510" y="14" text-anchor="start" font-size="9" fill="#3498db">100</text>
+              <text x="510" y="90" text-anchor="start" font-size="9" fill="#3498db">50</text>
+              <text x="510" y="172" text-anchor="start" font-size="9" fill="#3498db">0</text>
+              <text x="64" y="186" text-anchor="middle" font-size="9" fill="#555">J</text><text x="102" y="186" text-anchor="middle" font-size="9" fill="#555">F</text><text x="140" y="186" text-anchor="middle" font-size="9" fill="#555">M</text><text x="178" y="186" text-anchor="middle" font-size="9" fill="#555">A</text><text x="216" y="186" text-anchor="middle" font-size="9" fill="#555">M</text><text x="254" y="186" text-anchor="middle" font-size="9" fill="#555">J</text><text x="292" y="186" text-anchor="middle" font-size="9" fill="#555">J</text><text x="330" y="186" text-anchor="middle" font-size="9" fill="#555">A</text><text x="368" y="186" text-anchor="middle" font-size="9" fill="#555">S</text><text x="406" y="186" text-anchor="middle" font-size="9" fill="#555">O</text><text x="444" y="186" text-anchor="middle" font-size="9" fill="#555">N</text><text x="482" y="186" text-anchor="middle" font-size="9" fill="#555">D</text>
+              <!-- NS Rom (Skala: 0=170, 100=10, 1mm=1.6px): 75 65 60 55 42 18 12 18 55 95 95 78 -->
+              <rect x="48" y="50" width="32" height="120" fill="#3498db" opacity="0.6"/>
+              <rect x="86" y="66" width="32" height="104" fill="#3498db" opacity="0.6"/>
+              <rect x="124" y="74" width="32" height="96" fill="#3498db" opacity="0.6"/>
+              <rect x="162" y="82" width="32" height="88" fill="#3498db" opacity="0.6"/>
+              <rect x="200" y="103" width="32" height="67" fill="#3498db" opacity="0.6"/>
+              <rect x="238" y="141" width="32" height="29" fill="#3498db" opacity="0.6"/>
+              <rect x="276" y="151" width="32" height="19" fill="#3498db" opacity="0.6"/>
+              <rect x="314" y="141" width="32" height="29" fill="#3498db" opacity="0.6"/>
+              <rect x="352" y="82" width="32" height="88" fill="#3498db" opacity="0.6"/>
+              <rect x="390" y="18" width="32" height="152" fill="#3498db" opacity="0.6"/>
+              <rect x="428" y="18" width="32" height="152" fill="#3498db" opacity="0.6"/>
+              <rect x="466" y="45" width="32" height="125" fill="#3498db" opacity="0.6"/>
+              <!-- Temp Rom (0C=130, 1C=4px): 8 9 12 15 19 24 27 27 23 17 12 9 -->
+              <polyline points="64,98 102,94 140,82 178,70 216,54 254,34 292,22 330,22 368,38 406,62 444,82 482,94" fill="none" stroke="#e74c3c" stroke-width="2" stroke-linejoin="round"/>
+              <circle cx="64" cy="98" r="3" fill="#e74c3c"/><circle cx="102" cy="94" r="3" fill="#e74c3c"/><circle cx="140" cy="82" r="3" fill="#e74c3c"/><circle cx="178" cy="70" r="3" fill="#e74c3c"/><circle cx="216" cy="54" r="3" fill="#e74c3c"/><circle cx="254" cy="34" r="3" fill="#e74c3c"/><circle cx="292" cy="22" r="3" fill="#e74c3c"/><circle cx="330" cy="22" r="3" fill="#e74c3c"/><circle cx="368" cy="38" r="3" fill="#e74c3c"/><circle cx="406" cy="62" r="3" fill="#e74c3c"/><circle cx="444" cy="82" r="3" fill="#e74c3c"/><circle cx="482" cy="94" r="3" fill="#e74c3c"/>
+              <line x1="45" y1="10" x2="45" y2="170" stroke="#999" stroke-width="1.5"/>
+              <line x1="505" y1="10" x2="505" y2="170" stroke="#999" stroke-width="1.5"/>
+            </svg>
+            <div class="klima-fakten">
+              <div class="klima-fakt"><div class="wert">27 &#176;C</div><div class="label">Sommermittel</div></div>
+              <div class="klima-fakt"><div class="wert">8 &#176;C</div><div class="label">Wintermittel</div></div>
+              <div class="klima-fakt"><div class="wert">Sommer!</div><div class="label">Trockenzeit</div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="abschnitt-titel">Was ist der Unterschied?</div>
+      <table class="fakten">
+        <tr><td>Klimatyp</td><td>Deutschland: Gemaessigt (Cfb) &bull; Italien/Rom: Mediterran (Csa)</td></tr>
+        <tr><td>Sommer</td><td>Deutschland: warm, regelmaessig Regen &bull; Italien: heiss, TROCKEN (Trockenzeit im Sommer)</td></tr>
+        <tr><td>Winter</td><td>Deutschland: kuehl bis kalt &bull; Italien: mild, REGENREICH (Regenzeit im Winter)</td></tr>
+        <tr><td>Erkennungszeichen</td><td>Im Klimadiagramm: Bei Mediterran sind die Regenbalken im Sommer sehr niedrig und im Winter hoch &ndash; genau umgekehrt zu Deutschland!</td></tr>
+        <tr><td>Vegetation</td><td>Deutschland: Laubbaeume, Nadelbaeume &bull; Italien: Oliven, Zitrusfruechte, Macchia (Trockengebuesch)</td></tr>
+      </table>
+      <div class="hinweis">Kernsatz: Im mediterranen Klima ist es im Sommer heiss UND trocken. Im gemaessigten Klima (Deutschland) faellt Regen das ganze Jahr ueber gleichmaessig.</div>
+    </div></div>
+  </div>
+
+  <!-- 6. Klimazonen -->
+  <div class="info-karte">
+    <div class="info-kopf klima-kopf" onclick="toggleInfo(this)">
+      <div class="info-kopf-text"><h3>Klimazonen der Erde</h3><p>Die wichtigsten Klimatypen im Ueberblick</p></div>
+      <div class="info-pfeil offen">&#9660;</div>
+    </div>
+    <div class="info-koerper offen"><div class="info-inhalt">
+      <table class="fakten">
+        <tr><td>Tropisch</td><td>Ganzjaehrig heiss (ueber 20 &#176;C), viel Regen. Aequatornah. Regenwald.</td></tr>
+        <tr><td>Mediterran</td><td>Heisse, trockene Sommer &ndash; milde, feuchte Winter. Suedeuropa.</td></tr>
+        <tr><td>Gemaessigt</td><td>Vier Jahreszeiten, gleichmaessig Regen, mild. Mitteleuropa (Deutschland).</td></tr>
+        <tr><td>Kontinental</td><td>Grosse Temperaturschwankungen: heisser Sommer, sehr kalter Winter. Russland, Kanada.</td></tr>
+        <tr><td>Arid / Wueste</td><td>Sehr trocken, wenig Regen. Sahara, Arabien.</td></tr>
+        <tr><td>Polar</td><td>Ganzjaehrig kalt, kaum Vegetation. Arktis, Antarktis.</td></tr>
+      </table>
+      <div class="hinweis blau">Faustregel: Je naeher am Aequator, desto waermer. Je naeher an den Polen, desto kaelter. Klimazonen verlaufen guertelfoermig um die Erde.</div>
+    </div></div>
+  </div>
+
+</div><!-- /klima-info -->
+</div><!-- /container -->
 
 <script>
 var stadtKarten = [
-  { f: "Was ist der Unterschied zwischen Stadt und Gemeinde?", a: "<span class='titel'>Stadt ist ein offizieller Titel</span>Jede Stadt ist auch eine Gemeinde. Der Titel 'Stadt' wird durch einen staatlichen Beschluss verliehen, nicht automatisch durch Einwohnerzahl." },
-  { f: "Ab wie vielen Einwohnern gilt eine Siedlung als Stadt?", a: "<span class='titel'>Kein fester gesetzlicher Grenzwert</span>In Deutschland ist ab ca. 2.000 Einwohnern eine Ernennung zur Stadt moeglich. Es gibt aber keine einheitliche Mindestgroesse." },
-  { f: "Was unterscheidet eine Stadt aeusserlich von einem Dorf?", a: "<span class='titel'>Verdichtete Bebauung und Infrastruktur</span>Mehrstoeckige Gebaeude, dicht bebaute Strassen, Innenstadt / Stadtzentrum, oeffentlicher Nahverkehr, viele Geschaefte und Betriebe." },
-  { f: "Nenne 4 Einrichtungen, die es in einer Stadt gibt, im Dorf aber nicht oder kaum", a: "<span class='titel'>Einrichtungen typisch fuer Staedte</span>Krankenhaus, Theater oder Kino, Gymnasium, Bahnhof, Einkaufszentrum, Museum, Gericht, oeffentlicher Nahverkehr." },
-  { f: "Was ist die Innenstadt und was findet man dort?", a: "<span class='titel'>Das Zentrum der Stadt</span>Innenstadt = Kern der Stadt mit den meisten Geschaeften, Banken, Verwaltungsgebaeuden, oft historischen Gebaeuden und Fussgaengerzonen." },
-  { f: "Was ist ein Gewerbegebiet und wo liegt es in der Stadt?", a: "<span class='titel'>Industrie- und Handelsflaechenzone</span>Liegt meist am Stadtrand: Fabriken, Lagerhallen, grosse Maerkte. Dort wo viel Platz benoetigt wird und wenig Laerm fuer Wohngebiete entsteht." },
-  { f: "Was bedeutet Umland einer Stadt?", a: "<span class='titel'>Die Doerfer und Gemeinden rund um die Stadt</span>Das Umland ist von der Stadt abhaengig: Pendler fahren taeglich in die Stadt zur Arbeit. Die Stadt versorgt das Umland mit Gutern und Dienstleistungen." },
-  { f: "Was ist eine Grossstadt?", a: "<span class='titel'>Ab 100.000 Einwohnern</span>In Deutschland z.B. Stuttgart, Freiburg, Karlsruhe. Ab 1 Million Einwohnern spricht man von einer Millionenstadt (Berlin, Hamburg, Muenchen)." },
-  { f: "Welche Aufgaben hat die Stadtverwaltung?", a: "<span class='titel'>Organisation und Versorgung der Stadt</span>Verwaltung durch Buergermeister und Stadtrat: Strassenunterhalt, Schulen, Wasser, Abwasser, Muell, Baugenehmigungen, oeffentlicher Nahverkehr." },
-  { f: "Warum ziehen viele Menschen in Staedte?", a: "<span class='titel'>Bessere Versorgung und Arbeitsplaetze</span>Mehr Jobs, bessere Schulen, aerztliche Versorgung, Einkaufsmoeglichkeiten, Freizeitangebote, oeffentlicher Nahverkehr." },
-  { f: "Was ist ein Wohnviertel?", a: "<span class='titel'>Bereich der Stadt mit hauptsaechlich Wohngebaeuden</span>Hier leben die Einwohner: Mehrfamilienhaeuser oder Einfamilienhaeuser, Schulen, kleine Laeden, ruhiger als die Innenstadt." },
-  { f: "Nenne die Siedlungsgroessen von klein nach gross", a: "<span class='titel'>Reihenfolge der Siedlungsgroessen</span>Weiler &rarr; Dorf &rarr; Kleinstadt (bis 20.000) &rarr; Mittelstadt (bis 100.000) &rarr; Grossstadt (ab 100.000) &rarr; Millionenstadt (ab 1.000.000)" }
+  { f: "Was ist der Unterschied zwischen Stadt und Gemeinde?", a: "<span class='titel'>Stadt ist ein offizieller Titel</span>Jede Stadt ist auch eine Gemeinde. Der Titel 'Stadt' wird durch staatlichen Beschluss verliehen, nicht automatisch durch Einwohnerzahl." },
+  { f: "Ab wie vielen Einwohnern gilt eine Siedlung als Stadt?", a: "<span class='titel'>Kein fester gesetzlicher Grenzwert</span>In Deutschland ab ca. 2.000 Einwohnern moeglich. Es gibt keine einheitliche Mindestgroesse." },
+  { f: "Was unterscheidet eine Stadt aeusserlich von einem Dorf?", a: "<span class='titel'>Verdichtete Bebauung und Infrastruktur</span>Mehrgeschossige Gebaeude, dicht bebaute Strassen, Innenstadt, oeffentlicher Nahverkehr, viele Betriebe." },
+  { f: "Nenne 4 Einrichtungen die es in der Stadt gibt, im Dorf aber kaum", a: "<span class='titel'>Typisch staedtische Einrichtungen</span>Krankenhaus, Theater oder Kino, Gymnasium, Bahnhof, Einkaufszentrum, Museum, Gericht, oeffentlicher Nahverkehr." },
+  { f: "Was ist die Innenstadt?", a: "<span class='titel'>Das Zentrum der Stadt</span>Kern mit den meisten Geschaeften, Banken, Verwaltungsgebaeuden, historischen Gebaeuden und Fussgaengerzonen." },
+  { f: "Was ist ein Gewerbegebiet und wo liegt es?", a: "<span class='titel'>Industrie- und Handelsflaechenzone am Stadtrand</span>Fabriken, Lagerhallen, Grossmaerkte. Viel Platz, wenig Laerm fuer Wohngebiete." },
+  { f: "Was bedeutet Umland einer Stadt?", a: "<span class='titel'>Doerfer und Gemeinden rund um die Stadt</span>Pendler fahren taeglich zur Arbeit in die Stadt. Stadt versorgt Umland mit Gutern und Dienstleistungen." },
+  { f: "Was ist eine Grossstadt?", a: "<span class='titel'>Ab 100.000 Einwohnern</span>In BW: Stuttgart, Freiburg, Karlsruhe. Ab 1 Million: Millionenstadt (Berlin, Hamburg, Muenchen)." },
+  { f: "Welche Aufgaben hat die Stadtverwaltung?", a: "<span class='titel'>Organisation und Versorgung der Stadt</span>Buergermeister und Stadtrat: Strassen, Schulen, Wasser, Abwasser, Muell, Baugenehmigungen, Nahverkehr." },
+  { f: "Warum ziehen viele Menschen in Staedte?", a: "<span class='titel'>Bessere Versorgung und Arbeitsplaetze</span>Mehr Jobs, bessere Schulen, aerztliche Versorgung, Einkauf, Freizeit, Nahverkehr." },
+  { f: "Was ist ein Wohnviertel?", a: "<span class='titel'>Bereich mit hauptsaechlich Wohngebaeuden</span>Mehrfamilien- oder Einfamilienhaeuser, Schulen, kleine Laeden, ruhiger als die Innenstadt." },
+  { f: "Nenne die Siedlungsgroessen von klein nach gross", a: "<span class='titel'>Reihenfolge der Siedlungsgroessen</span>Weiler &rarr; Dorf &rarr; Kleinstadt (bis 20.000) &rarr; Mittelstadt (bis 100.000) &rarr; Grossstadt (ab 100.000) &rarr; Millionenstadt (ab 1 Mio.)" }
 ];
 
 var klimaKarten = [
-  { f: "Was ist der Unterschied zwischen Wetter und Klima?", a: "<span class='titel blau'>Wetter = kurzfristig, Klima = langfristig</span>Wetter: aktueller Zustand heute. Klima: Durchschnitt ueber mindestens 30 Jahre. Merksatz: Wetter ist, was du anziehst. Klima ist, was im Schrank haengt." },
-  { f: "Was zeigt die rote Linie in einem Klimadiagramm?", a: "<span class='titel blau'>Die monatliche Durchschnittstemperatur</span>Je hoeher die Linie, desto waermer der Monat. Abgelesen auf der linken Y-Achse in Grad Celsius." },
-  { f: "Was zeigen die blauen Balken im Klimadiagramm?", a: "<span class='titel blau'>Den monatlichen Niederschlag in mm</span>Je hoeher der Balken, desto mehr Regen oder Schnee in diesem Monat. Abgelesen auf der rechten Y-Achse in Millimeter." },
-  { f: "Was steht auf der X-Achse des Klimadiagramms?", a: "<span class='titel blau'>Die 12 Monate des Jahres</span>Von Januar bis Dezember, meist abgekuerzt als J F M A M J J A S O N D." },
-  { f: "Wie erkennst du den waermsten Monat im Klimadiagramm?", a: "<span class='titel blau'>Hoechster Punkt der roten Temperaturlinie</span>Den Monat an der X-Achse ablesen, dann den Wert an der linken Y-Achse ablesen. In Deutschland oft Juli oder August." },
-  { f: "Wie erkennst du eine Regenzeit im Klimadiagramm?", a: "<span class='titel blau'>Mehrere hohe blaue Balken hintereinander</span>Wenn viele Monate in Folge hohe Niederschlagsbalken haben, spricht man von einer Regenzeit. Bei wenigen, niedrigen Balken: Trockenzeit." },
-  { f: "Was ist Niederschlag?", a: "<span class='titel blau'>Alle Wasserformen die vom Himmel fallen</span>Dazu gehoert: Regen, Schnee, Hagel, Graupel, Tau. Gemessen wird er in Millimeter (mm) mit einem Regenmesser." },
-  { f: "Was ist das gemaeßigte Klima und wo kommt es vor?", a: "<span class='titel blau'>Vier Jahreszeiten, moderate Temperaturen</span>Typisch fuer Mitteleuropa, z.B. Deutschland. Weder zu heiss noch zu kalt, gleichmaessig Niederschlag ueber das Jahr verteilt." },
-  { f: "Wie unterscheidet sich tropisches Klima von gemaessigtem Klima?", a: "<span class='titel blau'>Tropisch: heiss und feucht das ganze Jahr</span>Gemaessigt: vier Jahreszeiten, kuehler im Winter. Im Klimadiagramm: Tropisch = Temperaturlinie immer hoch und wenig Schwankung, sehr hohe Balken." },
-  { f: "Was bedeutet arides Klima?", a: "<span class='titel blau'>Trockenklima mit sehr wenig Niederschlag</span>Arid = trocken. Die blauen Balken sind sehr niedrig oder fast nicht vorhanden. Temperaturen oft sehr hoch. Typisch fuer Wuesten wie die Sahara." },
-  { f: "Nennte 5 Klimaelemente, die in einem Klimadiagramm oder einer Klimastation gemessen werden", a: "<span class='titel blau'>Die wichtigsten Klimaelemente</span>1. Temperatur (Grad C)<br>2. Niederschlag (mm)<br>3. Luftfeuchtigkeit (%)<br>4. Windstaerke und -richtung<br>5. Sonnenstunden pro Tag" }
+  { f: "Was ist der Unterschied zwischen Wetter und Klima?", a: "<span class='titel blau'>Wetter = kurzfristig, Klima = langfristig</span>Wetter: aktueller Zustand heute. Klima: Durchschnitt ueber mind. 30 Jahre. Merksatz: Wetter ist was du anziehst, Klima was im Schrank haengt." },
+  { f: "Nenne die 6 Klimaelemente mit SI-Einheit", a: "<span class='titel blau'>Die 6 Klimaelemente</span>1. Temperatur (K / &#176;C)<br>2. Niederschlag (mm)<br>3. Luftdruck (Pa / hPa)<br>4. Wind (m/s)<br>5. Bewoelkung (Okta, 0-8)<br>6. Luftfeuchte (%, relativ)" },
+  { f: "Womit misst man Temperatur und in welcher Einheit?", a: "<span class='titel blau'>Thermometer &ndash; Einheit: Kelvin (K) bzw. Grad Celsius (&#176;C)</span>Messung im Schatten, 2 m Hoehe, im Wetterschutzhueschen. SI-Basiseinheit ist Kelvin, im Alltag Celsius." },
+  { f: "Womit misst man Niederschlag und was bedeutet 1 mm?", a: "<span class='titel blau'>Regenmesser (Ombrometer) &ndash; Einheit: mm</span>1 mm Niederschlag = 1 Liter Wasser pro Quadratmeter Flaeche. Auffangbehaelter mit definierter Flaeche." },
+  { f: "Was ist Luftdruck, womit wird er gemessen?", a: "<span class='titel blau'>Barometer &ndash; Einheit: Pascal (Pa) bzw. Hektopascal (hPa)</span>Normaldruck: 1013,25 hPa. Hoher Druck = Hochdruckgebiet (trockenes Wetter). Tiefer Druck = Tiefdruckgebiet (Regen, Wind)." },
+  { f: "Was zeigt die rote Linie im Klimadiagramm?", a: "<span class='titel blau'>Monatliche Durchschnittstemperatur</span>Je hoeher die Linie, desto waermer. Abgelesen auf der linken Y-Achse in Grad Celsius." },
+  { f: "Was zeigen die blauen Balken im Klimadiagramm?", a: "<span class='titel blau'>Monatlicher Niederschlag in mm</span>Je hoeher der Balken, desto mehr Regen oder Schnee. Abgelesen auf der rechten Y-Achse." },
+  { f: "Was ist der Unterschied zwischen Stuttgarter und Roms Klima?", a: "<span class='titel blau'>Gemaessigt vs. Mediterran</span>Stuttgart: gleichmaessig Regen, kuehl im Winter. Rom: Sommer heiss und TROCKEN, Winter mild und REGENREICH. Das ist genau umgekehrt!" },
+  { f: "Warum ist es auf dem Klippeneck kaelter als in Stuttgart?", a: "<span class='titel blau'>Hoeheneffekt: Pro 100 m Hoehe -0,6 &#176;C</span>Klippeneck liegt auf 973 m, Stuttgart auf 245 m. Unterschied ca. 730 m &rarr; ca. 4-5 &#176;C kaelter. Ausserdem mehr Niederschlag, weil Luft beim Aufsteigen abkuehlt." },
+  { f: "Wie erkennst du eine Trockenzeit im Klimadiagramm?", a: "<span class='titel blau'>Mehrere sehr niedrige blaue Balken hintereinander</span>Wenn viele Monate wenig Niederschlag zeigen = Trockenzeit. Typisch: Mediterran im Sommer (Juni/Juli/August)." },
+  { f: "Nenne 4 Klimazonen und je ein Merkmal", a: "<span class='titel blau'>Die 4 Klimazonen</span>Tropisch: heiss &amp; feucht ganzjaehrig.<br>Mediterran: trockener Sommer, feuchter Winter.<br>Gemaessigt: 4 Jahreszeiten, gleichmaessig Regen.<br>Polar: ganzjaehrig kalt." }
 ];
 
 var zustand = {
@@ -798,22 +825,25 @@ function wechselMode(mode) {
 
 function zeigeBereich() {
   var ids = ['stadt-karten','stadt-info','klima-karten','klima-info'];
-  for (var i = 0; i < ids.length; i++) {
-    document.getElementById(ids[i]).className = 'bereich';
-  }
+  for (var i = 0; i < ids.length; i++) { document.getElementById(ids[i]).className = 'bereich'; }
   document.getElementById(aktuellerTab + '-' + aktuellerMode).className = 'bereich sichtbar';
 }
 
 function toggleInfo(kopf) {
   var koerper = kopf.nextElementSibling;
   var pfeil = kopf.querySelector('.info-pfeil');
-  if (koerper.classList.contains('offen')) {
-    koerper.classList.remove('offen');
-    pfeil.classList.remove('offen');
-  } else {
-    koerper.classList.add('offen');
-    pfeil.classList.add('offen');
-  }
+  if (koerper.classList.contains('offen')) { koerper.classList.remove('offen'); pfeil.classList.remove('offen'); }
+  else { koerper.classList.add('offen'); pfeil.classList.add('offen'); }
+}
+
+function zeigeDiag(gruppe, id, btn) {
+  var prefix = gruppe + '-';
+  var boxen = document.querySelectorAll('[id^="' + prefix + '"]');
+  for (var i = 0; i < boxen.length; i++) { boxen[i].className = 'diagramm-box'; }
+  document.getElementById(prefix + id).className = 'diagramm-box sichtbar';
+  var tabs = btn.parentElement.querySelectorAll('.diag-tab');
+  for (var j = 0; j < tabs.length; j++) { tabs[j].classList.remove('aktiv'); }
+  btn.classList.add('aktiv');
 }
 
 zeigeKarte('stadt');
