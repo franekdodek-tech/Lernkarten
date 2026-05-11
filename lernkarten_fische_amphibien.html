@@ -1,0 +1,724 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Fische und Amphibien</title>
+<style>
+:root {
+  --blau: #1a6fa8;
+  --blau-hell: #e8f4fd;
+  --gruen: #1b7a4e;
+  --gruen-hell: #e8f8f0;
+  --gelb: #f5a623;
+  --gelb-hell: #fff8ed;
+  --lila: #6c3483;
+  --lila-hell: #f5eef8;
+  --text: #1a1a2e;
+  --grau: #6b7a8d;
+  --weiss: #ffffff;
+  --hintergrund: #f0f6ff;
+  --radius: 14px;
+  --schatten: 0 4px 16px rgba(0,0,0,0.1);
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  font-family: Arial, Helvetica, sans-serif;
+  background: var(--hintergrund);
+  color: var(--text);
+  min-height: 100vh;
+}
+.container {
+  max-width: 860px;
+  margin: 0 auto;
+  padding: 20px 16px 48px;
+}
+/* HEADER */
+header {
+  text-align: center;
+  padding: 28px 0 20px;
+}
+header h1 {
+  font-size: 1.8rem;
+  font-weight: 900;
+  color: var(--blau);
+}
+header h1 span { color: var(--gruen); }
+header p {
+  color: var(--grau);
+  font-size: 0.9rem;
+  margin-top: 4px;
+  font-weight: bold;
+}
+/* TABS */
+.tabs {
+  display: flex;
+  gap: 8px;
+  background: white;
+  padding: 6px;
+  border-radius: 50px;
+  box-shadow: var(--schatten);
+  margin-bottom: 16px;
+}
+.tab {
+  flex: 1;
+  padding: 10px;
+  border: none;
+  border-radius: 40px;
+  font-family: Arial, sans-serif;
+  font-size: 0.92rem;
+  font-weight: bold;
+  cursor: pointer;
+  background: transparent;
+  color: var(--grau);
+  transition: all 0.2s;
+}
+.tab.aktiv-fisch { background: var(--blau); color: white; }
+.tab.aktiv-amphi { background: var(--gruen); color: white; }
+/* MODE */
+.mode-leiste {
+  display: flex;
+  gap: 10px;
+  justify-content: center;
+  margin-bottom: 20px;
+}
+.mode-btn {
+  padding: 8px 22px;
+  border-radius: 50px;
+  font-family: Arial, sans-serif;
+  font-weight: bold;
+  font-size: 0.88rem;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+.mode-btn.karten { border: 2px solid var(--gelb); color: var(--gelb); background: white; }
+.mode-btn.karten.aktiv { background: var(--gelb); color: white; }
+.mode-btn.info { border: 2px solid var(--blau); color: var(--blau); background: white; }
+.mode-btn.info.aktiv { background: var(--blau); color: white; }
+/* SECTION */
+.bereich { display: none; }
+.bereich.sichtbar { display: block; }
+/* FORTSCHRITT */
+.fortschritt-balken {
+  height: 6px;
+  background: #dde4ed;
+  border-radius: 6px;
+  margin-bottom: 10px;
+  overflow: hidden;
+}
+.fortschritt-fill {
+  height: 100%;
+  border-radius: 6px;
+  transition: width 0.3s;
+}
+.fortschritt-fill.fisch { background: linear-gradient(90deg, var(--blau), #2d9cdb); }
+.fortschritt-fill.amphi { background: linear-gradient(90deg, var(--gruen), #27ae60); }
+.zaehler {
+  text-align: center;
+  font-size: 0.85rem;
+  font-weight: bold;
+  color: var(--grau);
+  margin-bottom: 12px;
+}
+/* KARTEIKARTE */
+.karte-wrap {
+  perspective: 1000px;
+  margin-bottom: 18px;
+  cursor: pointer;
+}
+.karte {
+  width: 100%;
+  min-height: 210px;
+  position: relative;
+  transform-style: preserve-3d;
+  transition: transform 0.5s;
+}
+.karte.gedreht { transform: rotateY(180deg); }
+.karte-seite {
+  position: absolute;
+  top: 0; left: 0;
+  width: 100%;
+  min-height: 210px;
+  border-radius: var(--radius);
+  padding: 28px 24px;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  box-shadow: var(--schatten);
+}
+.karte-vorne {
+  background: white;
+}
+.karte-vorne.fisch-rand { border: 3px solid rgba(26,111,168,0.3); }
+.karte-vorne.amphi-rand { border: 3px solid rgba(27,122,78,0.3); }
+.karte-hinten {
+  transform: rotateY(180deg);
+  border: 3px solid var(--blau);
+}
+.karte-hinten.amphi-hinten {
+  background: var(--gruen-hell);
+  border-color: var(--gruen);
+}
+.karte-hinten.fisch-hinten {
+  background: var(--blau-hell);
+  border-color: var(--blau);
+}
+.karte-frage {
+  font-size: 1.15rem;
+  font-weight: bold;
+  color: var(--text);
+  line-height: 1.35;
+  margin-bottom: 12px;
+}
+.karte-tipp {
+  font-size: 0.78rem;
+  color: var(--grau);
+  font-weight: bold;
+}
+.karte-antwort {
+  font-size: 0.95rem;
+  line-height: 1.55;
+  color: var(--text);
+  text-align: left;
+  width: 100%;
+}
+.karte-antwort .titel {
+  display: block;
+  font-weight: bold;
+  font-size: 1.05rem;
+  margin-bottom: 6px;
+  color: var(--blau);
+}
+.karte-antwort .titel.gruen { color: var(--gruen); }
+/* NAVIGATION */
+.nav {
+  display: flex;
+  gap: 10px;
+  justify-content: center;
+  flex-wrap: wrap;
+}
+.nav-btn {
+  padding: 10px 22px;
+  border: none;
+  border-radius: 50px;
+  font-family: Arial, sans-serif;
+  font-weight: bold;
+  font-size: 0.9rem;
+  cursor: pointer;
+  transition: background 0.2s;
+}
+.nav-btn.zurueck { background: white; color: var(--grau); border: 2px solid #dde4ed; }
+.nav-btn.zurueck:hover { border-color: var(--blau); color: var(--blau); }
+.nav-btn.weiter-fisch { background: var(--blau); color: white; }
+.nav-btn.weiter-fisch:hover { background: #2d9cdb; }
+.nav-btn.weiter-amphi { background: var(--gruen); color: white; }
+.nav-btn.weiter-amphi:hover { background: #27ae60; }
+.nav-btn.mischen { background: var(--gelb-hell); color: var(--gelb); border: 2px solid var(--gelb); }
+.nav-btn.mischen:hover { background: var(--gelb); color: white; }
+/* STECKBRIEF */
+.info-karte {
+  background: white;
+  border-radius: var(--radius);
+  box-shadow: var(--schatten);
+  margin-bottom: 14px;
+  overflow: hidden;
+}
+.info-kopf {
+  padding: 14px 18px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  cursor: pointer;
+}
+.info-kopf.fisch-kopf { background: linear-gradient(135deg, var(--blau), #2d9cdb); }
+.info-kopf.amphi-kopf { background: linear-gradient(135deg, var(--gruen), #27ae60); }
+.info-kopf.lila-kopf { background: linear-gradient(135deg, var(--lila), #9b59b6); }
+.info-kopf-text h3 { color: white; font-size: 1.05rem; }
+.info-kopf-text p { color: rgba(255,255,255,0.8); font-size: 0.8rem; }
+.info-pfeil { margin-left: auto; color: white; font-size: 1.1rem; transition: transform 0.3s; }
+.info-pfeil.offen { transform: rotate(180deg); }
+.info-koerper {
+  max-height: 0;
+  overflow: hidden;
+  transition: max-height 0.4s ease;
+}
+.info-koerper.offen { max-height: 3000px; }
+.info-inhalt { padding: 16px 18px 20px; }
+/* TABELLE */
+.fakten {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.9rem;
+  margin-bottom: 12px;
+}
+.fakten tr { border-bottom: 1px solid #f0f4f8; }
+.fakten tr:last-child { border-bottom: none; }
+.fakten td { padding: 8px 4px; vertical-align: top; line-height: 1.45; }
+.fakten td:first-child {
+  font-weight: bold;
+  color: var(--grau);
+  width: 35%;
+  padding-right: 10px;
+  font-size: 0.83rem;
+}
+/* CHIPS */
+.chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0; }
+.chip {
+  padding: 4px 12px;
+  border-radius: 20px;
+  font-size: 0.82rem;
+  font-weight: bold;
+}
+.chip.blau { background: var(--blau-hell); color: var(--blau); border: 1.5px solid rgba(26,111,168,0.2); }
+.chip.gruen { background: var(--gruen-hell); color: var(--gruen); border: 1.5px solid rgba(27,122,78,0.2); }
+.chip.lila { background: var(--lila-hell); color: var(--lila); border: 1.5px solid rgba(108,52,131,0.2); }
+/* HINWEIS BOX */
+.hinweis {
+  background: var(--gelb-hell);
+  border-left: 4px solid var(--gelb);
+  border-radius: 0 8px 8px 0;
+  padding: 10px 14px;
+  margin: 12px 0;
+  font-size: 0.88rem;
+  font-weight: bold;
+  color: #7d5a00;
+  line-height: 1.5;
+}
+.hinweis.blau { background: var(--blau-hell); border-color: var(--blau); color: #0d3d60; }
+/* VERGLEICH */
+.vergleich {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin: 12px 0;
+}
+@media (max-width: 480px) { .vergleich { grid-template-columns: 1fr; } }
+.v-box {
+  border-radius: 10px;
+  padding: 12px 14px;
+}
+.v-box.frosch { background: var(--gruen-hell); border: 2px solid rgba(27,122,78,0.3); }
+.v-box.molch { background: var(--lila-hell); border: 2px solid rgba(108,52,131,0.3); }
+.v-box h4 { font-size: 0.95rem; margin-bottom: 8px; }
+.v-box.frosch h4 { color: var(--gruen); }
+.v-box.molch h4 { color: var(--lila); }
+.schritt { display: flex; gap: 8px; margin-bottom: 6px; font-size: 0.85rem; line-height: 1.4; }
+.schritt-nr {
+  min-width: 20px; height: 20px;
+  border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-weight: bold; font-size: 0.72rem;
+  flex-shrink: 0;
+  color: white;
+  margin-top: 1px;
+}
+.v-box.frosch .schritt-nr { background: var(--gruen); }
+.v-box.molch .schritt-nr { background: var(--lila); }
+.trennlinie { height: 1px; background: #eef1f5; margin: 12px 0; }
+.abschnitt-titel {
+  font-size: 0.82rem;
+  font-weight: bold;
+  color: var(--grau);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  margin: 12px 0 6px;
+}
+</style>
+</head>
+<body>
+<div class="container">
+
+<header>
+  <h1>Fische &amp; <span>Amphibien</span></h1>
+  <p>Lernkarten &mdash; 5. Klasse Gymnasium Baden-W&uuml;rttemberg</p>
+</header>
+
+<div class="tabs">
+  <button class="tab aktiv-fisch" id="tab-fisch" onclick="wechselTab('fisch')">Fische</button>
+  <button class="tab" id="tab-amphi" onclick="wechselTab('amphi')">Amphibien</button>
+</div>
+
+<div class="mode-leiste">
+  <button class="mode-btn karten aktiv" id="btn-karten" onclick="wechselMode('karten', this)">Karteikarten</button>
+  <button class="mode-btn info" id="btn-info" onclick="wechselMode('info', this)">Steckbrief</button>
+</div>
+
+<!-- FISCH KARTEN -->
+<div class="bereich sichtbar" id="fisch-karten">
+  <div class="fortschritt-balken"><div class="fortschritt-fill fisch" id="fp-fisch" style="width:8%"></div></div>
+  <div class="zaehler" id="z-fisch">1 / 12</div>
+  <div class="karte-wrap" onclick="dreheKarte('fisch')">
+    <div class="karte" id="karte-fisch">
+      <div class="karte-seite karte-vorne fisch-rand">
+        <div class="karte-frage" id="fisch-frage">Lade...</div>
+        <div class="karte-tipp">Tippen zum Umdrehen</div>
+      </div>
+      <div class="karte-seite karte-hinten fisch-hinten">
+        <div class="karte-antwort" id="fisch-antwort"></div>
+      </div>
+    </div>
+  </div>
+  <div class="nav">
+    <button class="nav-btn zurueck" onclick="vorige('fisch')">&#8592; Zurueck</button>
+    <button class="nav-btn mischen" onclick="mischen('fisch')">Mischen</button>
+    <button class="nav-btn weiter-fisch" onclick="naechste('fisch')">Weiter &#8594;</button>
+  </div>
+</div>
+
+<!-- FISCH STECKBRIEF -->
+<div class="bereich" id="fisch-info">
+
+  <div class="info-karte">
+    <div class="info-kopf fisch-kopf" onclick="toggleInfo(this)">
+      <div class="info-kopf-text">
+        <h3>Atmung beim Fisch</h3>
+        <p>Kiemenatmung und Sauerstoffgewinnung</p>
+      </div>
+      <div class="info-pfeil offen">&#9660;</div>
+    </div>
+    <div class="info-koerper offen">
+      <div class="info-inhalt">
+        <table class="fakten">
+          <tr><td>Atemorgane</td><td><strong>Kiemen</strong> &ndash; paarweise, seitlich am Kopf, durch Kiemendeckel geschuetzt</td></tr>
+          <tr><td>Prinzip</td><td>Wasser wird durch das Maul aufgenommen und ueber die Kiemen ausgepresst. O&#8322; diffundiert ins Blut, CO&#8322; ins Wasser.</td></tr>
+          <tr><td>Kein Luftatmen?</td><td>Kiemenblattchen fallen ausserhalb des Wassers zusammen &rarr; keine Austauschflache &rarr; Fisch erstickt an Land.</td></tr>
+          <tr><td>Schwimmblase</td><td>Kein Atemorgan! Gasgefuellter Sack zur Auftriebsregulierung &ndash; der Fisch kann schwerelos auf einer Tiefe schweben.</td></tr>
+        </table>
+        <div class="hinweis blau">
+          Merksatz: Der Fisch schluckt Wasser nicht zum Trinken, sondern zum Atmen. Das Wasser ist sein Sauerstoff-Lieferant.
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="info-karte">
+    <div class="info-kopf fisch-kopf" onclick="toggleInfo(this)">
+      <div class="info-kopf-text">
+        <h3>Koerperbau und Flossen</h3>
+        <p>Stromlinienform und Fortbewegung</p>
+      </div>
+      <div class="info-pfeil offen">&#9660;</div>
+    </div>
+    <div class="info-koerper offen">
+      <div class="info-inhalt">
+        <table class="fakten">
+          <tr><td>Koerperform</td><td>Stromlinienfoermig (spindelfoermig) &ndash; minimiert Wasserwiderstand</td></tr>
+          <tr><td>Oberflache</td><td>Schuppen + Schleimschicht: Schutz und Reibungsreduktion</td></tr>
+          <tr><td>Wirbeltier</td><td>Ja &ndash; Knochenfische: Skelett aus Knochen; Knorpelfische (Haie): Skelett aus Knorpel</td></tr>
+        </table>
+        <div class="abschnitt-titel">Die 5 Flossen</div>
+        <table class="fakten">
+          <tr><td>Rueckenflosse</td><td>Stabilisierung &ndash; verhindert seitliches Kippen (auf der Rueckenlinie)</td></tr>
+          <tr><td>Schwanzflosse</td><td><strong>Hauptantrieb</strong> &ndash; seitliches Schlagen erzeugt Vorwartsschub</td></tr>
+          <tr><td>Afterflosse</td><td>Stabilisierung (unterseits, hinter dem After)</td></tr>
+          <tr><td>Brustflossen (2x)</td><td>Steuerung, Bremsen, langsames Manovrieren &ndash; wie Ruder</td></tr>
+          <tr><td>Bauchflossen (2x)</td><td>Gleichgewicht und Stabilitat</td></tr>
+        </table>
+        <div class="hinweis">
+          Eselsbrucke: Paarige Flossen = seitlich (Brust, Bauch). Unpaarige Flossen = Mittellinie (Rucken, After, Schwanz). Schwanzflosse = Antrieb, Brustflosse = Bremse/Steuer.
+        </div>
+        <div class="chips">
+          <span class="chip blau">Rueckenflosse &ndash; Stabilitat</span>
+          <span class="chip blau">Schwanzflosse &ndash; Antrieb</span>
+          <span class="chip blau">Afterflosse &ndash; Stabilitat</span>
+          <span class="chip blau">Brustflossen &ndash; Steuerung</span>
+          <span class="chip blau">Bauchflossen &ndash; Gleichgewicht</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="info-karte">
+    <div class="info-kopf fisch-kopf" onclick="toggleInfo(this)">
+      <div class="info-kopf-text">
+        <h3>Fortpflanzung</h3>
+        <p>Aussere Befruchtung und Laich</p>
+      </div>
+      <div class="info-pfeil offen">&#9660;</div>
+    </div>
+    <div class="info-koerper offen">
+      <div class="info-inhalt">
+        <table class="fakten">
+          <tr><td>Befruchtung</td><td>Meist <strong>ausserlich</strong> im Wasser: Weibchen gibt Eier (Laich) ab, Mannchen besprueht sie mit Samen (Milch)</td></tr>
+          <tr><td>Laich</td><td>Eier in gallertartiger Hulle &ndash; Schutz und Schwimmfahigkeit</td></tr>
+          <tr><td>Elternfursorge</td><td>Meist keine &ndash; Strategie: sehr viele Eier legen (Kompensation durch Menge)</td></tr>
+          <tr><td>Ausnahmen</td><td>Stichling, Seepferdchen: Brutpflege durch das Mannchen</td></tr>
+        </table>
+        <div class="chips">
+          <span class="chip blau">Wechselwarm</span>
+          <span class="chip blau">Wirbeltier</span>
+          <span class="chip blau">Kiemenatmer</span>
+          <span class="chip blau">Schuppenkleid</span>
+          <span class="chip blau">Schwimmblase</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<!-- AMPHI KARTEN -->
+<div class="bereich" id="amphi-karten">
+  <div class="fortschritt-balken"><div class="fortschritt-fill amphi" id="fp-amphi" style="width:7%"></div></div>
+  <div class="zaehler" id="z-amphi">1 / 14</div>
+  <div class="karte-wrap" onclick="dreheKarte('amphi')">
+    <div class="karte" id="karte-amphi">
+      <div class="karte-seite karte-vorne amphi-rand">
+        <div class="karte-frage" id="amphi-frage">Lade...</div>
+        <div class="karte-tipp">Tippen zum Umdrehen</div>
+      </div>
+      <div class="karte-seite karte-hinten amphi-hinten">
+        <div class="karte-antwort" id="amphi-antwort"></div>
+      </div>
+    </div>
+  </div>
+  <div class="nav">
+    <button class="nav-btn zurueck" onclick="vorige('amphi')">&#8592; Zurueck</button>
+    <button class="nav-btn mischen" onclick="mischen('amphi')">Mischen</button>
+    <button class="nav-btn weiter-amphi" onclick="naechste('amphi')">Weiter &#8594;</button>
+  </div>
+</div>
+
+<!-- AMPHI STECKBRIEF -->
+<div class="bereich" id="amphi-info">
+
+  <div class="info-karte">
+    <div class="info-kopf amphi-kopf" onclick="toggleInfo(this)">
+      <div class="info-kopf-text">
+        <h3>Allgemeine Merkmale</h3>
+        <p>Was alle Amphibien gemeinsam haben</p>
+      </div>
+      <div class="info-pfeil offen">&#9660;</div>
+    </div>
+    <div class="info-koerper offen">
+      <div class="info-inhalt">
+        <table class="fakten">
+          <tr><td>Name</td><td>Amphibie = "Doppelleben" (griech.) &ndash; Tiere leben im Wasser UND an Land</td></tr>
+          <tr><td>Haut</td><td>Nackt, feucht, schleimig &ndash; keine Schuppen! Haut nimmt Sauerstoff auf (Hautatmung)</td></tr>
+          <tr><td>Atmung</td><td>Larve: Kiemen. Adulttier: Lunge + Haut (beides gleichzeitig!)</td></tr>
+          <tr><td>Temperatur</td><td>Wechselwarm &ndash; Korpertemperatur = Umgebungstemperatur</td></tr>
+          <tr><td>Fortpflanzung</td><td>Wassergebunden &ndash; Eier haben keine harte Schale, trocknen sonst aus</td></tr>
+          <tr><td>Metamorphose</td><td>Verwandlung vom Wassertier zum Landtier im Laufe der Entwicklung</td></tr>
+        </table>
+        <div class="chips">
+          <span class="chip gruen">Wechselwarm</span>
+          <span class="chip gruen">Nackte Haut</span>
+          <span class="chip gruen">Metamorphose</span>
+          <span class="chip gruen">Hautatmung</span>
+          <span class="chip gruen">Wirbeltier</span>
+          <span class="chip gruen">4 Beine (adult)</span>
+        </div>
+        <div class="abschnitt-titel">Die 3 Amphibiengruppen</div>
+        <table class="fakten">
+          <tr><td>Froschlurche</td><td>Frosche, Kroten, Unken &ndash; kein Schwanz als Adulttier</td></tr>
+          <tr><td>Schwanzlurche</td><td>Molche, Salamander &ndash; behalten Schwanz als Adulttier</td></tr>
+          <tr><td>Blindwuhlen</td><td>Tropisch, selten &ndash; nicht Schulthema</td></tr>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <div class="info-karte">
+    <div class="info-kopf lila-kopf" onclick="toggleInfo(this)">
+      <div class="info-kopf-text">
+        <h3>Entwicklung im Vergleich</h3>
+        <p>Froschlurche vs. Schwanzlurche &ndash; der entscheidende Unterschied</p>
+      </div>
+      <div class="info-pfeil offen">&#9660;</div>
+    </div>
+    <div class="info-koerper offen">
+      <div class="info-inhalt">
+        <div class="hinweis">
+          Kernunterschied: Froschlurche durchlaufen eine vollstandige Metamorphose &ndash; die Kaulquappe sieht komplett anders aus als der Frosch. Schwanzlurche entwickeln sich graduell &ndash; die Larve ahnelt dem Adulttier bereits stark.
+        </div>
+        <div class="vergleich">
+          <div class="v-box frosch">
+            <h4>Froschlurch (z.B. Grasfrosch)</h4>
+            <div class="schritt"><span class="schritt-nr">1</span><span>Laichballen im Wasser &ndash; viele Eier in Gallerthuelle zusammen</span></div>
+            <div class="schritt"><span class="schritt-nr">2</span><span>Kaulquappe schlupft &ndash; hat Schwanz, Kiemen, frisst Algen (Pflanzenfresser!)</span></div>
+            <div class="schritt"><span class="schritt-nr">3</span><span>Hinterbeine wachsen zuerst</span></div>
+            <div class="schritt"><span class="schritt-nr">4</span><span>Vorderbeine wachsen nach, Lunge entwickelt sich</span></div>
+            <div class="schritt"><span class="schritt-nr">5</span><span>Schwanz wird resorbiert (vom Korper aufgelost!)</span></div>
+            <div class="schritt"><span class="schritt-nr">6</span><span>Adulter Frosch &ndash; kein Schwanz, Fleischfresser</span></div>
+          </div>
+          <div class="v-box molch">
+            <h4>Schwanzlurch (z.B. Bergmolch)</h4>
+            <div class="schritt"><span class="schritt-nr">1</span><span>Einzeleier &ndash; jedes Ei wird in ein Pflanzenblatt eingerollt</span></div>
+            <div class="schritt"><span class="schritt-nr">2</span><span>Larve schlupft &ndash; hat Schwanz und Kiemen, sieht schon wie Mini-Molch aus</span></div>
+            <div class="schritt"><span class="schritt-nr">3</span><span>Vorderbeine wachsen zuerst (umgekehrt wie beim Frosch!)</span></div>
+            <div class="schritt"><span class="schritt-nr">4</span><span>Hinterbeine folgen, Kiemen bilden sich zuruck</span></div>
+            <div class="schritt"><span class="schritt-nr">5</span><span>Jungtier verlasst Wasser &ndash; behalt Schwanz</span></div>
+            <div class="schritt"><span class="schritt-nr">6</span><span>Adulter Molch &ndash; mit Schwanz, kehrt zur Paarung ins Wasser zuruck</span></div>
+          </div>
+        </div>
+        <div class="trennlinie"></div>
+        <div class="abschnitt-titel">Direkter Vergleich</div>
+        <table class="fakten">
+          <tr><td>Laich</td><td>Frosch: Ballen/Schnure (viele Eier zusammen) | Molch: Einzeleier, in Blatter gerollt</td></tr>
+          <tr><td>Larve ahnelt Adulttier?</td><td>Frosch: Nein &ndash; Kaulquappe total anders | Molch: Ja &ndash; Mini-Molch von Anfang an</td></tr>
+          <tr><td>Beinreihenfolge</td><td>Frosch: Hinterbeine zuerst | Molch: Vorderbeine zuerst</td></tr>
+          <tr><td>Schwanz adult</td><td>Frosch: kein Schwanz (resorbiert!) | Molch: Schwanz bleibt</td></tr>
+          <tr><td>Nahrung Larve</td><td>Frosch: Pflanzenfresser (Algen) | Molch: Kleintiere (Rauber)</td></tr>
+          <tr><td>Metamorphose-Typ</td><td>Frosch: vollstandig (radikaler Umbau) | Molch: graduell (fliessend)</td></tr>
+        </table>
+        <div class="hinweis">
+          Merksatz fur die Arbeit: Frosch = radikaler Umbau. Aus dem Wassertier Kaulquappe wird ein Landtier ohne Schwanz. Molch = sanfter Ubergang. Die Larve ist bereits ein Mini-Molch mit Schwanz.
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="info-karte">
+    <div class="info-kopf amphi-kopf" onclick="toggleInfo(this)">
+      <div class="info-kopf-text">
+        <h3>Fortpflanzung Amphibien</h3>
+        <p>Warum sie ans Wasser gebunden sind</p>
+      </div>
+      <div class="info-pfeil offen">&#9660;</div>
+    </div>
+    <div class="info-koerper offen">
+      <div class="info-inhalt">
+        <table class="fakten">
+          <tr><td>Befruchtung</td><td>Meist ausserlich im Wasser. Ausnahme: Salamander (innere Befruchtung via Spermatophor)</td></tr>
+          <tr><td>Eier</td><td>Gallertartige Hulle, keine harte Schale &rarr; mussen feucht bleiben, sonst austrocknen</td></tr>
+          <tr><td>Paarungsruf</td><td>Froschmanchchen locken Weibchen durch Quaken (Schallblase)</td></tr>
+          <tr><td>Hautpflege</td><td>Haut muss stets feucht bleiben &ndash; Hautatmung funktioniert nur durch Wasserfilm</td></tr>
+        </table>
+        <div class="hinweis blau">
+          Warum Amphibien nie weit vom Wasser entfernt leben konnen: Haut muss feucht sein (Hautatmung) und die Eier haben keine schlutzende Schale &ndash; sie wurden ohne Wasser sofort austrocknen.
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+</div><!-- /container -->
+
+<script>
+var fischKarten = [
+  { f: "Wie atmet ein Fisch?", a: "<span class='titel'>Kiemenatmung</span>Wasser wird durch das Maul aufgenommen. Im Wasser geloester Sauerstoff (O2) diffundiert durch die Kiemenblattchen ins Blut. CO2 geht zurueck ins Wasser." },
+  { f: "Was passiert mit dem Wasser, das der Fisch schluckt?", a: "<span class='titel'>Es wird zum Atmen genutzt!</span>Das Wasser stroemt von Maul ueber die Kiemen durch den Kiemendeckel wieder raus. Dabei wird O2 entnommen." },
+  { f: "Warum stirbt ein Fisch an Land?", a: "<span class='titel'>Die Kiemenblattchen fallen zusammen</span>Ausserhalb des Wassers kleben sie zusammen, keine Atemflache mehr, kein Gasaustausch, Erstickung." },
+  { f: "Was ist die Schwimmblase und wofuer dient sie?", a: "<span class='titel'>Auftriebsorgan, kein Atemorgan!</span>Gasgefuellter Sack im Koerper. Der Fisch reguliert die Gasmenge und kann so schwerelos auf einer bestimmten Tiefe schweben." },
+  { f: "Welche Flosse ist der Hauptantrieb?", a: "<span class='titel'>Die Schwanzflosse</span>Sie schlagt seitlich und erzeugt so den Vorwartsschub, ahnlich wie ein Schiffspropeller." },
+  { f: "Wozu dienen die Brustflossen?", a: "<span class='titel'>Steuerung und Bremsen</span>Die paarigen Brustflossen wirken wie Ruder: sie steuern, helfen beim Bremsen und beim langsamen Manovrieren." },
+  { f: "Was ist der Unterschied zwischen paarigen und unpaarigen Flossen?", a: "<span class='titel'>Paarig = rechts und links (je 2 Stueck)</span>Brust- und Bauchflossen fuer Steuerung und Stabilitaet.<br><span class='titel'>Unpaarig = nur einmal vorhanden</span>Ruecken-, After- und Schwanzflosse liegen auf der Mittellinie." },
+  { f: "Welche Flossen stabilisieren den Fisch?", a: "<span class='titel'>Rueckenflosse, Afterflosse und Bauchflossen</span>Sie verhindern, dass der Fisch zur Seite kippt oder rollt, wie die Stabilisatoren eines Flugzeugs." },
+  { f: "Wie pflanzen sich die meisten Fische fort?", a: "<span class='titel'>Ausserliche Befruchtung im Wasser</span>Weibchen legt Eier (Laich) ins Wasser, Maennchen bespritzt sie mit Samen (Milch). Befruchtung findet ausserhalb des Koerpers statt." },
+  { f: "Warum legen Fische so viele Eier?", a: "<span class='titel'>Keine Brutpflege = viele Eier noetig</span>Die meisten Eier werden gefressen. Durch eine riesige Anzahl ueberleben trotzdem genug Nachkommen. Strategie: Menge statt Qualitaet." },
+  { f: "Was bedeutet wechselwarm beim Fisch?", a: "<span class='titel'>Koerpertemperatur = Wassertemperatur</span>Der Fisch kann seine Temperatur nicht selbst regulieren. Im kalten Wasser wird er langsamer, im warmen schneller." },
+  { f: "Welche zwei grossen Fischgruppen gibt es?", a: "<span class='titel'>Knochenfische</span>Skelett aus Knochen, Kiemendeckel, Schwimmblase (z.B. Karpfen, Forelle).<br><span class='titel gruen'>Knorpelfische</span>Skelett aus Knorpel, keine Schwimmblase (z.B. Haie, Rochen)." }
+];
+
+var amphiKarten = [
+  { f: "Was bedeutet Amphibie?", a: "<span class='titel gruen'>Doppelleben (griechisch)</span>Amphibien leben sowohl im Wasser als auch an Land, in beiden Lebensraeumen." },
+  { f: "Wie atmen Amphibien?", a: "<span class='titel gruen'>Doppelte Atmung: Lunge UND Haut</span>Larve: Kiemenatmung. Adulttier: Lungenatmung und Hautatmung. Die feuchte nackte Haut nimmt Sauerstoff direkt auf." },
+  { f: "Warum muss die Haut der Amphibien immer feucht sein?", a: "<span class='titel gruen'>Hautatmung benoetigt Wasserfilm</span>Sauerstoff kann nur durch einen feuchten Film diffundieren. Trockene Haut bedeutet keine Hautatmung und Erstickungsgefahr." },
+  { f: "Was ist eine Metamorphose?", a: "<span class='titel gruen'>Vollstaendige Verwandlung des Koerperbaus</span>Das Tier veraendert sich so stark, dass Larve und Adulttier kaum aehnlich aussehen. Besonders extrem beim Frosch." },
+  { f: "Beschreibe die Entwicklung des Froschlurchs Schritt fuer Schritt", a: "<span class='titel gruen'>Froschlurch: radikale Verwandlung</span>Laichballen im Wasser, dann Kaulquappe (Schwanz, Kiemen, Pflanzenfresser), dann Hinterbeine zuerst, dann Vorderbeine, dann Schwanz wird resorbiert, dann Frosch verlaesst das Wasser." },
+  { f: "Beschreibe die Entwicklung des Schwanzlurchs Schritt fuer Schritt", a: "<span class='titel gruen'>Schwanzlurch: gradueller Uebergang</span>Einzeleier in Pflanzenblatter eingerollt, Larve aehnelt schon dem Molch (mit Schwanz!), Vorderbeine zuerst, dann Hinterbeine, Kiemen bilden sich zurueck, Schwanz bleibt." },
+  { f: "Was ist der groesste Unterschied zwischen Frosch- und Schwanzlurchentwicklung?", a: "<span class='titel gruen'>Frosch: komplette Umgestaltung</span>Kaulquappe sieht total anders aus als der Frosch.<br><span class='titel gruen'>Molch: fliessender Uebergang</span>Larve sieht schon aus wie ein Mini-Molch mit Schwanz." },
+  { f: "In welcher Reihenfolge wachsen die Beine bei Frosch und Molch?", a: "<span class='titel gruen'>Frosch: Hinterbeine ZUERST</span>Dann die Vorderbeine.<br><span class='titel gruen'>Molch: Vorderbeine ZUERST</span>Dann die Hinterbeine. Genau umgekehrt!" },
+  { f: "Was passiert mit dem Schwanz der Kaulquappe?", a: "<span class='titel gruen'>Er wird resorbiert!</span>Der Koerper loest den Schwanz auf und nutzt das Material. Der junge Frosch hat keinen Schwanz mehr, wenn er das Wasser verlaesst." },
+  { f: "Wie unterscheidet sich der Laich von Frosch und Molch?", a: "<span class='titel gruen'>Frosch: Laichballen oder -schnuere</span>Viele Eier zusammen in Gallerthuelle, gut sichtbar im Teich.<br><span class='titel gruen'>Molch: Einzeleier</span>Jedes Ei wird einzeln in ein Wasserpflanzenblatt eingerollt und versteckt." },
+  { f: "Was frisst eine Kaulquappe, was der erwachsene Frosch?", a: "<span class='titel gruen'>Kaulquappe: Pflanzenfresser</span>Schabt Algen von Steinen und Pflanzen ab.<br><span class='titel gruen'>Erwachsener Frosch: Fleischfresser</span>Faengt Insekten, Wuermer, kleine Tiere mit der Zunge." },
+  { f: "Warum sind Amphibien bei der Fortpflanzung ans Wasser gebunden?", a: "<span class='titel gruen'>Eier ohne harte Schale</span>Ohne Wasser trocknen sie sofort aus. Ausserdem braucht die Larve Wasser zum Leben und Atmen mit den Kiemen." },
+  { f: "Nenne je ein Beispiel fuer Frosch- und Schwanzlurch in Deutschland", a: "<span class='titel gruen'>Froschlurche:</span>Grasfrosch, Erdkroete, Laubfrosch, Feuerbauchunke.<br><span class='titel gruen'>Schwanzlurche:</span>Bergmolch, Teichmolch, Feuersalamander." },
+  { f: "Nenne 4 Merkmale aller Amphibien", a: "<span class='titel gruen'>Die 4 Kern-Merkmale:</span>1. Nackte feuchte Haut (keine Schuppen)<br>2. Wechselwarm<br>3. Metamorphose (Verwandlung)<br>4. Fortpflanzung wassergebunden" }
+];
+
+var zustand = {
+  fisch: { karten: fischKarten.slice(), index: 0, gedreht: false },
+  amphi: { karten: amphiKarten.slice(), index: 0, gedreht: false }
+};
+
+var aktuellerTab = 'fisch';
+var aktuellerMode = 'karten';
+
+function zeigeKarte(typ) {
+  var s = zustand[typ];
+  var k = s.karten[s.index];
+  var total = s.karten.length;
+  document.getElementById('z-' + typ).textContent = (s.index + 1) + ' / ' + total;
+  document.getElementById('fp-' + typ).style.width = ((s.index + 1) / total * 100) + '%';
+  document.getElementById(typ + '-frage').textContent = k.f;
+  document.getElementById(typ + '-antwort').innerHTML = k.a;
+  var el = document.getElementById('karte-' + typ);
+  if (s.gedreht) { el.classList.add('gedreht'); } else { el.classList.remove('gedreht'); }
+}
+
+function dreheKarte(typ) {
+  zustand[typ].gedreht = !zustand[typ].gedreht;
+  document.getElementById('karte-' + typ).classList.toggle('gedreht');
+}
+
+function naechste(typ) {
+  var s = zustand[typ];
+  s.index = (s.index + 1) % s.karten.length;
+  s.gedreht = false;
+  zeigeKarte(typ);
+}
+
+function vorige(typ) {
+  var s = zustand[typ];
+  s.index = (s.index - 1 + s.karten.length) % s.karten.length;
+  s.gedreht = false;
+  zeigeKarte(typ);
+}
+
+function mischen(typ) {
+  var s = zustand[typ];
+  for (var i = s.karten.length - 1; i > 0; i--) {
+    var j = Math.floor(Math.random() * (i + 1));
+    var tmp = s.karten[i]; s.karten[i] = s.karten[j]; s.karten[j] = tmp;
+  }
+  s.index = 0;
+  s.gedreht = false;
+  zeigeKarte(typ);
+}
+
+function wechselTab(tab) {
+  aktuellerTab = tab;
+  document.getElementById('tab-fisch').className = 'tab' + (tab === 'fisch' ? ' aktiv-fisch' : '');
+  document.getElementById('tab-amphi').className = 'tab' + (tab === 'amphi' ? ' aktiv-amphi' : '');
+  zeigeBereich();
+}
+
+function wechselMode(mode, btn) {
+  aktuellerMode = mode;
+  document.getElementById('btn-karten').className = 'mode-btn karten' + (mode === 'karten' ? ' aktiv' : '');
+  document.getElementById('btn-info').className = 'mode-btn info' + (mode === 'info' ? ' aktiv' : '');
+  zeigeBereich();
+}
+
+function zeigeBereich() {
+  var ids = ['fisch-karten','fisch-info','amphi-karten','amphi-info'];
+  for (var i = 0; i < ids.length; i++) {
+    document.getElementById(ids[i]).className = 'bereich';
+  }
+  var ziel = aktuellerTab + '-' + aktuellerMode;
+  document.getElementById(ziel).className = 'bereich sichtbar';
+}
+
+function toggleInfo(kopf) {
+  var koerper = kopf.nextElementSibling;
+  var pfeil = kopf.querySelector('.info-pfeil');
+  if (koerper.classList.contains('offen')) {
+    koerper.classList.remove('offen');
+    pfeil.classList.remove('offen');
+  } else {
+    koerper.classList.add('offen');
+    pfeil.classList.add('offen');
+  }
+}
+
+zeigeKarte('fisch');
+zeigeKarte('amphi');
+</script>
+</body>
+</html>

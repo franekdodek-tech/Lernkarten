@@ -1,0 +1,823 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Erdkunde 5. Klasse</title>
+<style>
+:root {
+  --braun: #8B4513;
+  --braun-hell: #fff3e8;
+  --blau: #1a6fa8;
+  --blau-hell: #e8f4fd;
+  --gruen: #1b7a4e;
+  --gruen-hell: #e8f8f0;
+  --gelb: #f5a623;
+  --gelb-hell: #fff8ed;
+  --lila: #6c3483;
+  --lila-hell: #f5eef8;
+  --text: #1a1a2e;
+  --grau: #6b7a8d;
+  --hintergrund: #f5f0e8;
+  --radius: 14px;
+  --schatten: 0 4px 16px rgba(0,0,0,0.1);
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  font-family: Arial, Helvetica, sans-serif;
+  background: var(--hintergrund);
+  color: var(--text);
+  min-height: 100vh;
+}
+.container {
+  max-width: 860px;
+  margin: 0 auto;
+  padding: 20px 16px 48px;
+}
+header {
+  text-align: center;
+  padding: 28px 0 20px;
+}
+header h1 {
+  font-size: 1.8rem;
+  font-weight: 900;
+  color: var(--braun);
+}
+header h1 span { color: var(--blau); }
+header p {
+  color: var(--grau);
+  font-size: 0.9rem;
+  margin-top: 4px;
+  font-weight: bold;
+}
+.tabs {
+  display: flex;
+  gap: 8px;
+  background: white;
+  padding: 6px;
+  border-radius: 50px;
+  box-shadow: var(--schatten);
+  margin-bottom: 16px;
+}
+.tab {
+  flex: 1;
+  padding: 10px;
+  border: none;
+  border-radius: 40px;
+  font-family: Arial, sans-serif;
+  font-size: 0.92rem;
+  font-weight: bold;
+  cursor: pointer;
+  background: transparent;
+  color: var(--grau);
+  transition: all 0.2s;
+}
+.tab.aktiv-stadt { background: var(--braun); color: white; }
+.tab.aktiv-klima { background: var(--blau); color: white; }
+.mode-leiste {
+  display: flex;
+  gap: 10px;
+  justify-content: center;
+  margin-bottom: 20px;
+}
+.mode-btn {
+  padding: 8px 22px;
+  border-radius: 50px;
+  font-family: Arial, sans-serif;
+  font-weight: bold;
+  font-size: 0.88rem;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+.mode-btn.karten { border: 2px solid var(--gelb); color: var(--gelb); background: white; }
+.mode-btn.karten.aktiv { background: var(--gelb); color: white; }
+.mode-btn.info { border: 2px solid var(--braun); color: var(--braun); background: white; }
+.mode-btn.info.aktiv { background: var(--braun); color: white; }
+.bereich { display: none; }
+.bereich.sichtbar { display: block; }
+.fortschritt-balken {
+  height: 6px;
+  background: #dde4ed;
+  border-radius: 6px;
+  margin-bottom: 10px;
+  overflow: hidden;
+}
+.fortschritt-fill {
+  height: 100%;
+  border-radius: 6px;
+  transition: width 0.3s;
+}
+.fortschritt-fill.stadt { background: linear-gradient(90deg, var(--braun), #c0722a); }
+.fortschritt-fill.klima { background: linear-gradient(90deg, var(--blau), #2d9cdb); }
+.zaehler {
+  text-align: center;
+  font-size: 0.85rem;
+  font-weight: bold;
+  color: var(--grau);
+  margin-bottom: 12px;
+}
+.karte-wrap {
+  perspective: 1000px;
+  margin-bottom: 18px;
+  cursor: pointer;
+}
+.karte {
+  width: 100%;
+  min-height: 210px;
+  position: relative;
+  transform-style: preserve-3d;
+  transition: transform 0.5s;
+}
+.karte.gedreht { transform: rotateY(180deg); }
+.karte-seite {
+  position: absolute;
+  top: 0; left: 0;
+  width: 100%;
+  min-height: 210px;
+  border-radius: var(--radius);
+  padding: 28px 24px;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  box-shadow: var(--schatten);
+}
+.karte-vorne { background: white; }
+.karte-vorne.stadt-rand { border: 3px solid rgba(139,69,19,0.3); }
+.karte-vorne.klima-rand { border: 3px solid rgba(26,111,168,0.3); }
+.karte-hinten.stadt-hinten { background: var(--braun-hell); border: 3px solid var(--braun); transform: rotateY(180deg); }
+.karte-hinten.klima-hinten { background: var(--blau-hell); border: 3px solid var(--blau); transform: rotateY(180deg); }
+.karte-frage {
+  font-size: 1.15rem;
+  font-weight: bold;
+  color: var(--text);
+  line-height: 1.35;
+  margin-bottom: 12px;
+}
+.karte-tipp { font-size: 0.78rem; color: var(--grau); font-weight: bold; }
+.karte-antwort {
+  font-size: 0.95rem;
+  line-height: 1.55;
+  color: var(--text);
+  text-align: left;
+  width: 100%;
+}
+.karte-antwort .titel {
+  display: block;
+  font-weight: bold;
+  font-size: 1.05rem;
+  margin-bottom: 6px;
+  color: var(--braun);
+}
+.karte-antwort .titel.blau { color: var(--blau); }
+.karte-antwort .titel.gruen { color: var(--gruen); }
+.nav { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
+.nav-btn {
+  padding: 10px 22px;
+  border: none;
+  border-radius: 50px;
+  font-family: Arial, sans-serif;
+  font-weight: bold;
+  font-size: 0.9rem;
+  cursor: pointer;
+  transition: background 0.2s;
+}
+.nav-btn.zurueck { background: white; color: var(--grau); border: 2px solid #dde4ed; }
+.nav-btn.zurueck:hover { border-color: var(--braun); color: var(--braun); }
+.nav-btn.weiter-stadt { background: var(--braun); color: white; }
+.nav-btn.weiter-klima { background: var(--blau); color: white; }
+.nav-btn.mischen { background: var(--gelb-hell); color: var(--gelb); border: 2px solid var(--gelb); }
+.nav-btn.mischen:hover { background: var(--gelb); color: white; }
+.info-karte {
+  background: white;
+  border-radius: var(--radius);
+  box-shadow: var(--schatten);
+  margin-bottom: 14px;
+  overflow: hidden;
+}
+.info-kopf {
+  padding: 14px 18px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  cursor: pointer;
+}
+.info-kopf.stadt-kopf { background: linear-gradient(135deg, var(--braun), #c0722a); }
+.info-kopf.klima-kopf { background: linear-gradient(135deg, var(--blau), #2d9cdb); }
+.info-kopf.gruen-kopf { background: linear-gradient(135deg, var(--gruen), #27ae60); }
+.info-kopf.lila-kopf { background: linear-gradient(135deg, var(--lila), #9b59b6); }
+.info-kopf-text h3 { color: white; font-size: 1.05rem; }
+.info-kopf-text p { color: rgba(255,255,255,0.8); font-size: 0.8rem; }
+.info-pfeil { margin-left: auto; color: white; font-size: 1.1rem; transition: transform 0.3s; }
+.info-pfeil.offen { transform: rotate(180deg); }
+.info-koerper { max-height: 0; overflow: hidden; transition: max-height 0.4s ease; }
+.info-koerper.offen { max-height: 3000px; }
+.info-inhalt { padding: 16px 18px 20px; }
+.fakten {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.9rem;
+  margin-bottom: 12px;
+}
+.fakten tr { border-bottom: 1px solid #f0f4f8; }
+.fakten tr:last-child { border-bottom: none; }
+.fakten td { padding: 8px 4px; vertical-align: top; line-height: 1.45; }
+.fakten td:first-child {
+  font-weight: bold;
+  color: var(--grau);
+  width: 35%;
+  padding-right: 10px;
+  font-size: 0.83rem;
+}
+.chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0; }
+.chip {
+  padding: 4px 12px;
+  border-radius: 20px;
+  font-size: 0.82rem;
+  font-weight: bold;
+}
+.chip.braun { background: var(--braun-hell); color: var(--braun); border: 1.5px solid rgba(139,69,19,0.2); }
+.chip.blau { background: var(--blau-hell); color: var(--blau); border: 1.5px solid rgba(26,111,168,0.2); }
+.chip.gruen { background: var(--gruen-hell); color: var(--gruen); border: 1.5px solid rgba(27,122,78,0.2); }
+.chip.lila { background: var(--lila-hell); color: var(--lila); border: 1.5px solid rgba(108,52,131,0.2); }
+.hinweis {
+  background: var(--gelb-hell);
+  border-left: 4px solid var(--gelb);
+  border-radius: 0 8px 8px 0;
+  padding: 10px 14px;
+  margin: 12px 0;
+  font-size: 0.88rem;
+  font-weight: bold;
+  color: #7d5a00;
+  line-height: 1.5;
+}
+.hinweis.blau { background: var(--blau-hell); border-color: var(--blau); color: #0d3d60; }
+.hinweis.braun { background: var(--braun-hell); border-color: var(--braun); color: #4a1a00; }
+.vergleich {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin: 12px 0;
+}
+@media (max-width: 480px) { .vergleich { grid-template-columns: 1fr; } }
+.v-box {
+  border-radius: 10px;
+  padding: 12px 14px;
+}
+.v-box.stadt { background: var(--braun-hell); border: 2px solid rgba(139,69,19,0.3); }
+.v-box.gemeinde { background: var(--gruen-hell); border: 2px solid rgba(27,122,78,0.3); }
+.v-box h4 { font-size: 0.95rem; margin-bottom: 8px; }
+.v-box.stadt h4 { color: var(--braun); }
+.v-box.gemeinde h4 { color: var(--gruen); }
+.listenpunkt { display: flex; gap: 8px; margin-bottom: 5px; font-size: 0.87rem; line-height: 1.4; }
+.punkt {
+  min-width: 18px; height: 18px;
+  border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-weight: bold; font-size: 0.7rem;
+  flex-shrink: 0; color: white; margin-top: 2px;
+}
+.v-box.stadt .punkt { background: var(--braun); }
+.v-box.gemeinde .punkt { background: var(--gruen); }
+.trennlinie { height: 1px; background: #eef1f5; margin: 12px 0; }
+.abschnitt-titel {
+  font-size: 0.82rem;
+  font-weight: bold;
+  color: var(--grau);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  margin: 12px 0 6px;
+}
+/* Klimadiagramm */
+.klima-diagramm {
+  background: #f8fbff;
+  border: 2px solid rgba(26,111,168,0.2);
+  border-radius: 12px;
+  padding: 16px;
+  margin: 12px 0;
+  font-size: 0.85rem;
+}
+.klima-diagramm h4 {
+  color: var(--blau);
+  font-size: 0.95rem;
+  margin-bottom: 12px;
+  text-align: center;
+}
+.diagramm-legende {
+  display: flex;
+  gap: 16px;
+  justify-content: center;
+  margin-bottom: 14px;
+  flex-wrap: wrap;
+}
+.legende-item { display: flex; align-items: center; gap: 6px; font-weight: bold; font-size: 0.83rem; }
+.legende-farbe { width: 24px; height: 12px; border-radius: 3px; }
+.diagramm-svg { width: 100%; overflow: visible; }
+.diagramm-hinweis {
+  margin-top: 10px;
+  font-size: 0.82rem;
+  color: var(--grau);
+  text-align: center;
+}
+</style>
+</head>
+<body>
+<div class="container">
+
+<header>
+  <h1>Erdkunde &ndash; <span>5. Klasse</span></h1>
+  <p>Lernkarten &mdash; Gymnasium Baden-W&uuml;rttemberg</p>
+</header>
+
+<div class="tabs">
+  <button class="tab aktiv-stadt" id="tab-stadt" onclick="wechselTab('stadt')">Städte &amp; Gemeinden</button>
+  <button class="tab" id="tab-klima" onclick="wechselTab('klima')">Klima &amp; Diagramme</button>
+</div>
+
+<div class="mode-leiste">
+  <button class="mode-btn karten aktiv" id="btn-karten" onclick="wechselMode('karten')">Karteikarten</button>
+  <button class="mode-btn info" id="btn-info" onclick="wechselMode('info')">Steckbrief</button>
+</div>
+
+<!-- STADT KARTEN -->
+<div class="bereich sichtbar" id="stadt-karten">
+  <div class="fortschritt-balken"><div class="fortschritt-fill stadt" id="fp-stadt" style="width:8%"></div></div>
+  <div class="zaehler" id="z-stadt">1 / 12</div>
+  <div class="karte-wrap" onclick="dreheKarte('stadt')">
+    <div class="karte" id="karte-stadt">
+      <div class="karte-seite karte-vorne stadt-rand">
+        <div class="karte-frage" id="stadt-frage">Lade...</div>
+        <div class="karte-tipp">Tippen zum Umdrehen</div>
+      </div>
+      <div class="karte-seite karte-hinten stadt-hinten">
+        <div class="karte-antwort" id="stadt-antwort"></div>
+      </div>
+    </div>
+  </div>
+  <div class="nav">
+    <button class="nav-btn zurueck" onclick="vorige('stadt')">&#8592; Zurueck</button>
+    <button class="nav-btn mischen" onclick="mischen('stadt')">Mischen</button>
+    <button class="nav-btn weiter-stadt" onclick="naechste('stadt')">Weiter &#8594;</button>
+  </div>
+</div>
+
+<!-- STADT STECKBRIEF -->
+<div class="bereich" id="stadt-info">
+
+  <div class="info-karte">
+    <div class="info-kopf stadt-kopf" onclick="toggleInfo(this)">
+      <div class="info-kopf-text">
+        <h3>Stadt vs. Gemeinde &ndash; Unterschiede</h3>
+        <p>Was eine Stadt von einer Gemeinde unterscheidet</p>
+      </div>
+      <div class="info-pfeil offen">&#9660;</div>
+    </div>
+    <div class="info-koerper offen">
+      <div class="info-inhalt">
+        <div class="vergleich">
+          <div class="v-box stadt">
+            <h4>Stadt</h4>
+            <div class="listenpunkt"><span class="punkt">+</span><span>In Deutschland ab ca. 2.000 Einwohnern moeglich (rechtlich kein fester Grenzwert)</span></div>
+            <div class="listenpunkt"><span class="punkt">+</span><span>Offizieller Titel "Stadt" durch staatliche Verleihung</span></div>
+            <div class="listenpunkt"><span class="punkt">+</span><span>Verdichtete Bebauung, Stadtzentrum, Innenstadt</span></div>
+            <div class="listenpunkt"><span class="punkt">+</span><span>Viele Arbeitsplaetze, Gewerbe, Industrie</span></div>
+            <div class="listenpunkt"><span class="punkt">+</span><span>Oeffentlicher Nahverkehr (Bus, Bahn)</span></div>
+            <div class="listenpunkt"><span class="punkt">+</span><span>Kulturelle Einrichtungen (Theater, Museum, Kino)</span></div>
+          </div>
+          <div class="v-box gemeinde">
+            <h4>Gemeinde</h4>
+            <div class="listenpunkt"><span class="punkt">+</span><span>Kann sehr klein sein (auch Dorf oder Weiler)</span></div>
+            <div class="listenpunkt"><span class="punkt">+</span><span>Kein besonderer Titel, aber eigene Verwaltung</span></div>
+            <div class="listenpunkt"><span class="punkt">+</span><span>Eher aufgelockerte Bebauung</span></div>
+            <div class="listenpunkt"><span class="punkt">+</span><span>Oft Landwirtschaft, wenig Industrie</span></div>
+            <div class="listenpunkt"><span class="punkt">+</span><span>Weniger oeffentlicher Nahverkehr</span></div>
+            <div class="listenpunkt"><span class="punkt">+</span><span>Weniger kulturelle Einrichtungen</span></div>
+          </div>
+        </div>
+        <div class="hinweis braun">
+          Wichtig: Jede Stadt ist auch eine Gemeinde! Der Begriff "Stadt" ist ein Zusatztitel. Eine Gemeinde wird zur Stadt durch einen staatlichen Beschluss, nicht automatisch durch Einwohnerzahl.
+        </div>
+        <div class="abschnitt-titel">Groessenklassen von Siedlungen</div>
+        <table class="fakten">
+          <tr><td>Weiler</td><td>Kleinste Siedlung, wenige Haeuser, kein Ortskern</td></tr>
+          <tr><td>Dorf</td><td>Kleine Gemeinde, oft landwirtschaftlich gepragt</td></tr>
+          <tr><td>Kleinstadt</td><td>5.000 bis 20.000 Einwohner</td></tr>
+          <tr><td>Mittelstadt</td><td>20.000 bis 100.000 Einwohner</td></tr>
+          <tr><td>Grossstadt</td><td>Ab 100.000 Einwohner</td></tr>
+          <tr><td>Millionenstadt</td><td>Ab 1.000.000 Einwohner (z.B. Berlin, Hamburg)</td></tr>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <div class="info-karte">
+    <div class="info-kopf stadt-kopf" onclick="toggleInfo(this)">
+      <div class="info-kopf-text">
+        <h3>Merkmale einer Stadt</h3>
+        <p>Was es in einer Stadt gibt</p>
+      </div>
+      <div class="info-pfeil offen">&#9660;</div>
+    </div>
+    <div class="info-koerper offen">
+      <div class="info-inhalt">
+        <div class="abschnitt-titel">Verwaltung und Recht</div>
+        <div class="chips">
+          <span class="chip braun">Rathaus / Stadtrat</span>
+          <span class="chip braun">Buergermeister</span>
+          <span class="chip braun">Polizei</span>
+          <span class="chip braun">Gericht</span>
+          <span class="chip braun">Finanzamt</span>
+        </div>
+        <div class="abschnitt-titel">Versorgung und Infrastruktur</div>
+        <div class="chips">
+          <span class="chip blau">Wasserwerk</span>
+          <span class="chip blau">Klaeranlagen</span>
+          <span class="chip blau">Stromversorgung</span>
+          <span class="chip blau">Muellanfuhr</span>
+          <span class="chip blau">Feuerwehr</span>
+          <span class="chip blau">Krankenhaus</span>
+        </div>
+        <div class="abschnitt-titel">Bildung</div>
+        <div class="chips">
+          <span class="chip gruen">Grundschulen</span>
+          <span class="chip gruen">Gymnasium</span>
+          <span class="chip gruen">Realschule</span>
+          <span class="chip gruen">Berufsschule</span>
+          <span class="chip gruen">Volkshochschule</span>
+          <span class="chip gruen">Bibliothek</span>
+        </div>
+        <div class="abschnitt-titel">Wirtschaft und Einkauf</div>
+        <div class="chips">
+          <span class="chip braun">Marktplatz</span>
+          <span class="chip braun">Geschaefte / Einkaufszentrum</span>
+          <span class="chip braun">Banken</span>
+          <span class="chip braun">Betriebe und Fabriken</span>
+          <span class="chip braun">Wochenmarkt</span>
+        </div>
+        <div class="abschnitt-titel">Freizeit und Kultur</div>
+        <div class="chips">
+          <span class="chip lila">Theater / Kino</span>
+          <span class="chip lila">Museum</span>
+          <span class="chip lila">Sportvereine</span>
+          <span class="chip lila">Schwimmbad</span>
+          <span class="chip lila">Stadtpark</span>
+          <span class="chip lila">Restaurants / Cafes</span>
+        </div>
+        <div class="abschnitt-titel">Verkehr</div>
+        <div class="chips">
+          <span class="chip blau">Buslinien</span>
+          <span class="chip blau">Bahnhof</span>
+          <span class="chip blau">Strassennetz</span>
+          <span class="chip blau">Parkplaetze / Parkhaeuser</span>
+        </div>
+        <div class="hinweis braun">
+          Merksatz: Eine Stadt versorgt nicht nur ihre eigenen Einwohner, sondern auch die Menschen aus dem Umland. Sie ist ein Zentrum fuer die ganze Region.
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="info-karte">
+    <div class="info-kopf gruen-kopf" onclick="toggleInfo(this)">
+      <div class="info-kopf-text">
+        <h3>Stadtgliederung</h3>
+        <p>Wie eine Stadt von innen nach aussen aufgebaut ist</p>
+      </div>
+      <div class="info-pfeil offen">&#9660;</div>
+    </div>
+    <div class="info-koerper offen">
+      <div class="info-inhalt">
+        <table class="fakten">
+          <tr><td>Innenstadt / City</td><td>Kern der Stadt: Geschaefte, Banken, Verwaltung, historische Gebaeude, Fussgaengerzone</td></tr>
+          <tr><td>Wohnviertel</td><td>Wohngebaeude, Schulen, kleine Laeden, ruhiger als die Innenstadt</td></tr>
+          <tr><td>Gewerbegebiet</td><td>Fabriken, Lagerhallen, Einkaufszentren am Stadtrand &ndash; viel Platz, gut erreichbar</td></tr>
+          <tr><td>Stadtrand / Vorstadt</td><td>Uebergang zum Umland: Einfamilienhaeuser, Gruenflaechen, Gartenstadte</td></tr>
+          <tr><td>Umland</td><td>Doerfer und Gemeinden rund um die Stadt, die von der Stadt abhaengig sind (Pendler)</td></tr>
+        </table>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<!-- KLIMA KARTEN -->
+<div class="bereich" id="klima-karten">
+  <div class="fortschritt-balken"><div class="fortschritt-fill klima" id="fp-klima" style="width:9%"></div></div>
+  <div class="zaehler" id="z-klima">1 / 11</div>
+  <div class="karte-wrap" onclick="dreheKarte('klima')">
+    <div class="karte" id="karte-klima">
+      <div class="karte-seite karte-vorne klima-rand">
+        <div class="karte-frage" id="klima-frage">Lade...</div>
+        <div class="karte-tipp">Tippen zum Umdrehen</div>
+      </div>
+      <div class="karte-seite karte-hinten klima-hinten">
+        <div class="karte-antwort" id="klima-antwort"></div>
+      </div>
+    </div>
+  </div>
+  <div class="nav">
+    <button class="nav-btn zurueck" onclick="vorige('klima')">&#8592; Zurueck</button>
+    <button class="nav-btn mischen" onclick="mischen('klima')">Mischen</button>
+    <button class="nav-btn weiter-klima" onclick="naechste('klima')">Weiter &#8594;</button>
+  </div>
+</div>
+
+<!-- KLIMA STECKBRIEF -->
+<div class="bereich" id="klima-info">
+
+  <div class="info-karte">
+    <div class="info-kopf klima-kopf" onclick="toggleInfo(this)">
+      <div class="info-kopf-text">
+        <h3>Wetter vs. Klima</h3>
+        <p>Der wichtigste Grundunterschied</p>
+      </div>
+      <div class="info-pfeil offen">&#9660;</div>
+    </div>
+    <div class="info-koerper offen">
+      <div class="info-inhalt">
+        <table class="fakten">
+          <tr><td>Wetter</td><td>Der aktuelle Zustand der Atmosphaere an einem bestimmten Ort zu einem bestimmten Zeitpunkt. Aendert sich taeglich oder stuendlich.</td></tr>
+          <tr><td>Witterung</td><td>Der Wettercharakter ueber mehrere Tage oder Wochen (z.B. "nasse Witterung im Oktober").</td></tr>
+          <tr><td>Klima</td><td>Der durchschnittliche Wetterzustand eines Ortes ueber mindestens 30 Jahre. Das Klima aendert sich sehr langsam.</td></tr>
+        </table>
+        <div class="hinweis blau">
+          Merksatz: Das Wetter ist, was du anziehst. Das Klima ist, was du im Schrank hast. Kurz: Wetter = heute, Klima = immer.
+        </div>
+        <div class="abschnitt-titel">Klimaelemente &ndash; Was gemessen wird</div>
+        <div class="chips">
+          <span class="chip blau">Temperatur (Grad Celsius)</span>
+          <span class="chip blau">Niederschlag (mm)</span>
+          <span class="chip blau">Luftfeuchtigkeit (%)</span>
+          <span class="chip blau">Windstaerke und -richtung</span>
+          <span class="chip blau">Sonnenstunden</span>
+          <span class="chip blau">Luftdruck (hPa)</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="info-karte">
+    <div class="info-kopf lila-kopf" onclick="toggleInfo(this)">
+      <div class="info-kopf-text">
+        <h3>Klimadiagramm lesen</h3>
+        <p>Aufbau und Ablesen Schritt fuer Schritt</p>
+      </div>
+      <div class="info-pfeil offen">&#9660;</div>
+    </div>
+    <div class="info-koerper offen">
+      <div class="info-inhalt">
+
+        <div class="klima-diagramm">
+          <h4>Beispiel-Klimadiagramm (Gemassigtes Klima, z.B. Stuttgart)</h4>
+          <div class="diagramm-legende">
+            <div class="legende-item"><div class="legende-farbe" style="background:#e74c3c"></div>Temperatur (Linie, Grad C)</div>
+            <div class="legende-item"><div class="legende-farbe" style="background:#3498db"></div>Niederschlag (Balken, mm)</div>
+          </div>
+          <svg class="diagramm-svg" viewBox="0 0 520 220" xmlns="http://www.w3.org/2000/svg">
+            <!-- Hintergrund -->
+            <rect x="45" y="10" width="460" height="170" fill="#f8fbff" rx="4"/>
+            <!-- Gitternetz Temperatur -->
+            <line x1="45" y1="10" x2="505" y2="10" stroke="#ddd" stroke-width="1"/>
+            <line x1="45" y1="52" x2="505" y2="52" stroke="#ddd" stroke-width="1"/>
+            <line x1="45" y1="94" x2="505" y2="94" stroke="#ddd" stroke-width="1"/>
+            <line x1="45" y1="136" x2="505" y2="136" stroke="#ddd" stroke-width="1"/>
+            <line x1="45" y1="180" x2="505" y2="180" stroke="#ccc" stroke-width="1.5"/>
+            <!-- Y-Achse links: Temperatur -->
+            <text x="40" y="14" text-anchor="end" font-size="10" fill="#e74c3c">25</text>
+            <text x="40" y="56" text-anchor="end" font-size="10" fill="#e74c3c">15</text>
+            <text x="40" y="98" text-anchor="end" font-size="10" fill="#e74c3c">5</text>
+            <text x="40" y="140" text-anchor="end" font-size="10" fill="#e74c3c">-5</text>
+            <text x="18" y="100" font-size="10" fill="#e74c3c" transform="rotate(-90,18,100)">Temperatur C</text>
+            <!-- Y-Achse rechts: Niederschlag -->
+            <text x="510" y="14" text-anchor="start" font-size="10" fill="#3498db">100</text>
+            <text x="510" y="56" text-anchor="start" font-size="10" fill="#3498db">75</text>
+            <text x="510" y="98" text-anchor="start" font-size="10" fill="#3498db">50</text>
+            <text x="510" y="140" text-anchor="start" font-size="10" fill="#3498db">25</text>
+            <text x="510" y="182" text-anchor="start" font-size="10" fill="#3498db">0</text>
+            <!-- Monate X-Achse -->
+            <text x="64"  y="196" text-anchor="middle" font-size="10" fill="#555">J</text>
+            <text x="102" y="196" text-anchor="middle" font-size="10" fill="#555">F</text>
+            <text x="140" y="196" text-anchor="middle" font-size="10" fill="#555">M</text>
+            <text x="178" y="196" text-anchor="middle" font-size="10" fill="#555">A</text>
+            <text x="216" y="196" text-anchor="middle" font-size="10" fill="#555">M</text>
+            <text x="254" y="196" text-anchor="middle" font-size="10" fill="#555">J</text>
+            <text x="292" y="196" text-anchor="middle" font-size="10" fill="#555">J</text>
+            <text x="330" y="196" text-anchor="middle" font-size="10" fill="#555">A</text>
+            <text x="368" y="196" text-anchor="middle" font-size="10" fill="#555">S</text>
+            <text x="406" y="196" text-anchor="middle" font-size="10" fill="#555">O</text>
+            <text x="444" y="196" text-anchor="middle" font-size="10" fill="#555">N</text>
+            <text x="482" y="196" text-anchor="middle" font-size="10" fill="#555">D</text>
+            <!-- Niederschlag Balken (mm: Jan=60 Feb=50 Mar=55 Apr=60 Mai=75 Jun=80 Jul=75 Aug=70 Sep=60 Okt=65 Nov=65 Dez=65) -->
+            <!-- Skala: 0mm=180, 100mm=10 => 1mm = 1.7px -->
+            <rect x="48"  y="78"  width="32" height="102" fill="#3498db" opacity="0.6"/>
+            <rect x="86"  y="95"  width="32" height="85"  fill="#3498db" opacity="0.6"/>
+            <rect x="124" y="87"  width="32" height="93"  fill="#3498db" opacity="0.6"/>
+            <rect x="162" y="78"  width="32" height="102" fill="#3498db" opacity="0.6"/>
+            <rect x="200" y="52"  width="32" height="128" fill="#3498db" opacity="0.6"/>
+            <rect x="238" y="44"  width="32" height="136" fill="#3498db" opacity="0.6"/>
+            <rect x="276" y="52"  width="32" height="128" fill="#3498db" opacity="0.6"/>
+            <rect x="314" y="61"  width="32" height="119" fill="#3498db" opacity="0.6"/>
+            <rect x="352" y="78"  width="32" height="102" fill="#3498db" opacity="0.6"/>
+            <rect x="390" y="69"  width="32" height="111" fill="#3498db" opacity="0.6"/>
+            <rect x="428" y="69"  width="32" height="111" fill="#3498db" opacity="0.6"/>
+            <rect x="466" y="69"  width="32" height="111" fill="#3498db" opacity="0.6"/>
+            <!-- Temperaturlinie (Skala: 0C=136, 25C=10 => 1C=5.04px) -->
+            <!-- Werte: Jan=2 Feb=3 Mar=7 Apr=11 Mai=15 Jun=18 Jul=20 Aug=20 Sep=16 Okt=11 Nov=6 Dez=3 -->
+            <polyline
+              points="64,126 102,121 140,101 178,81 216,61 254,45 292,35 330,35 368,55 406,81 444,106 482,121"
+              fill="none" stroke="#e74c3c" stroke-width="2.5" stroke-linejoin="round"/>
+            <!-- Punkte auf der Linie -->
+            <circle cx="64"  cy="126" r="4" fill="#e74c3c"/>
+            <circle cx="102" cy="121" r="4" fill="#e74c3c"/>
+            <circle cx="140" cy="101" r="4" fill="#e74c3c"/>
+            <circle cx="178" cy="81"  r="4" fill="#e74c3c"/>
+            <circle cx="216" cy="61"  r="4" fill="#e74c3c"/>
+            <circle cx="254" cy="45"  r="4" fill="#e74c3c"/>
+            <circle cx="292" cy="35"  r="4" fill="#e74c3c"/>
+            <circle cx="330" cy="35"  r="4" fill="#e74c3c"/>
+            <circle cx="368" cy="55"  r="4" fill="#e74c3c"/>
+            <circle cx="406" cy="81"  r="4" fill="#e74c3c"/>
+            <circle cx="444" cy="106" r="4" fill="#e74c3c"/>
+            <circle cx="482" cy="121" r="4" fill="#e74c3c"/>
+            <!-- Achsen -->
+            <line x1="45" y1="10" x2="45" y2="180" stroke="#999" stroke-width="1.5"/>
+            <line x1="505" y1="10" x2="505" y2="180" stroke="#999" stroke-width="1.5"/>
+          </svg>
+          <div class="diagramm-hinweis">J=Jan, F=Feb, M=Mar, A=Apr, M=Mai, J=Jun, J=Jul, A=Aug, S=Sep, O=Okt, N=Nov, D=Dez</div>
+        </div>
+
+        <div class="abschnitt-titel">Aufbau des Klimadiagramms</div>
+        <table class="fakten">
+          <tr><td>X-Achse</td><td>Die 12 Monate des Jahres (Jan bis Dez)</td></tr>
+          <tr><td>Y-Achse links</td><td>Temperatur in Grad Celsius (C) &ndash; fuer die rote Linie</td></tr>
+          <tr><td>Y-Achse rechts</td><td>Niederschlag in Millimeter (mm) &ndash; fuer die blauen Balken</td></tr>
+          <tr><td>Rote Linie</td><td>Monatliche Durchschnittstemperatur &ndash; je hoeher die Linie, desto waermer</td></tr>
+          <tr><td>Blaue Balken</td><td>Monatlicher Niederschlag in mm &ndash; je hoeher der Balken, desto mehr Regen/Schnee</td></tr>
+        </table>
+
+        <div class="abschnitt-titel">So liest man ein Klimadiagramm</div>
+        <table class="fakten">
+          <tr><td>Schritt 1</td><td>Ort und Land ablesen (steht meist als Titel ueber dem Diagramm)</td></tr>
+          <tr><td>Schritt 2</td><td>Waermsten und kaeltesten Monat bestimmen (hoechster / niedrigster Punkt der roten Linie)</td></tr>
+          <tr><td>Schritt 3</td><td>Jahresdurchschnittstemperatur schaetzen (mittlere Lage der roten Linie)</td></tr>
+          <tr><td>Schritt 4</td><td>Regenreichsten und trockensten Monat bestimmen (hoechster / niedrigster blauer Balken)</td></tr>
+          <tr><td>Schritt 5</td><td>Regenzeit und Trockenzeit erkennen (mehrere hohe / niedrige Balken hintereinander)</td></tr>
+          <tr><td>Schritt 6</td><td>Klimatyp benennen (gemaessigt, tropisch, arid...)</td></tr>
+        </table>
+        <div class="hinweis blau">
+          Tipp fuer die Arbeit: Immer erst die Achsenbeschriftung lesen, DANN die Werte ablesen. Viele Fehler entstehen dadurch, dass man Temperatur- und Niederschlagsskala verwechselt.
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="info-karte">
+    <div class="info-kopf klima-kopf" onclick="toggleInfo(this)">
+      <div class="info-kopf-text">
+        <h3>Klimazonen der Erde</h3>
+        <p>Die wichtigsten Klimatypen</p>
+      </div>
+      <div class="info-pfeil offen">&#9660;</div>
+    </div>
+    <div class="info-koerper offen">
+      <div class="info-inhalt">
+        <table class="fakten">
+          <tr><td>Tropisches Klima</td><td>Ganzjaehrig heiss (ueber 20 C), sehr viel Regen. Naehe zum Aequator. Regenwald.</td></tr>
+          <tr><td>Wuesten- / Arides Klima</td><td>Sehr heiss und trocken, kaum Regen. Wenige Pflanzen. Sahara, Arabien.</td></tr>
+          <tr><td>Gemaessigtes Klima</td><td>Vier Jahreszeiten, milde Temperaturen, gleichmaessig Regen. Europa, z.B. Deutschland.</td></tr>
+          <tr><td>Kontinentales Klima</td><td>Grosse Temperaturschwankungen (heiss im Sommer, sehr kalt im Winter). Russland, Kanada.</td></tr>
+          <tr><td>Polares Klima</td><td>Ganzjaehrig kalt, wenig Niederschlag (aber als Schnee). Arktis, Antarktis.</td></tr>
+        </table>
+        <div class="hinweis blau">
+          Faustregel: Je naeher am Aequator, desto waermer und feuchter. Je naeher an den Polen, desto kaelter. Die Klimazonen verlaufen in Guertelform um die Erde.
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+</div>
+
+<script>
+var stadtKarten = [
+  { f: "Was ist der Unterschied zwischen Stadt und Gemeinde?", a: "<span class='titel'>Stadt ist ein offizieller Titel</span>Jede Stadt ist auch eine Gemeinde. Der Titel 'Stadt' wird durch einen staatlichen Beschluss verliehen, nicht automatisch durch Einwohnerzahl." },
+  { f: "Ab wie vielen Einwohnern gilt eine Siedlung als Stadt?", a: "<span class='titel'>Kein fester gesetzlicher Grenzwert</span>In Deutschland ist ab ca. 2.000 Einwohnern eine Ernennung zur Stadt moeglich. Es gibt aber keine einheitliche Mindestgroesse." },
+  { f: "Was unterscheidet eine Stadt aeusserlich von einem Dorf?", a: "<span class='titel'>Verdichtete Bebauung und Infrastruktur</span>Mehrstoeckige Gebaeude, dicht bebaute Strassen, Innenstadt / Stadtzentrum, oeffentlicher Nahverkehr, viele Geschaefte und Betriebe." },
+  { f: "Nenne 4 Einrichtungen, die es in einer Stadt gibt, im Dorf aber nicht oder kaum", a: "<span class='titel'>Einrichtungen typisch fuer Staedte</span>Krankenhaus, Theater oder Kino, Gymnasium, Bahnhof, Einkaufszentrum, Museum, Gericht, oeffentlicher Nahverkehr." },
+  { f: "Was ist die Innenstadt und was findet man dort?", a: "<span class='titel'>Das Zentrum der Stadt</span>Innenstadt = Kern der Stadt mit den meisten Geschaeften, Banken, Verwaltungsgebaeuden, oft historischen Gebaeuden und Fussgaengerzonen." },
+  { f: "Was ist ein Gewerbegebiet und wo liegt es in der Stadt?", a: "<span class='titel'>Industrie- und Handelsflaechenzone</span>Liegt meist am Stadtrand: Fabriken, Lagerhallen, grosse Maerkte. Dort wo viel Platz benoetigt wird und wenig Laerm fuer Wohngebiete entsteht." },
+  { f: "Was bedeutet Umland einer Stadt?", a: "<span class='titel'>Die Doerfer und Gemeinden rund um die Stadt</span>Das Umland ist von der Stadt abhaengig: Pendler fahren taeglich in die Stadt zur Arbeit. Die Stadt versorgt das Umland mit Gutern und Dienstleistungen." },
+  { f: "Was ist eine Grossstadt?", a: "<span class='titel'>Ab 100.000 Einwohnern</span>In Deutschland z.B. Stuttgart, Freiburg, Karlsruhe. Ab 1 Million Einwohnern spricht man von einer Millionenstadt (Berlin, Hamburg, Muenchen)." },
+  { f: "Welche Aufgaben hat die Stadtverwaltung?", a: "<span class='titel'>Organisation und Versorgung der Stadt</span>Verwaltung durch Buergermeister und Stadtrat: Strassenunterhalt, Schulen, Wasser, Abwasser, Muell, Baugenehmigungen, oeffentlicher Nahverkehr." },
+  { f: "Warum ziehen viele Menschen in Staedte?", a: "<span class='titel'>Bessere Versorgung und Arbeitsplaetze</span>Mehr Jobs, bessere Schulen, aerztliche Versorgung, Einkaufsmoeglichkeiten, Freizeitangebote, oeffentlicher Nahverkehr." },
+  { f: "Was ist ein Wohnviertel?", a: "<span class='titel'>Bereich der Stadt mit hauptsaechlich Wohngebaeuden</span>Hier leben die Einwohner: Mehrfamilienhaeuser oder Einfamilienhaeuser, Schulen, kleine Laeden, ruhiger als die Innenstadt." },
+  { f: "Nenne die Siedlungsgroessen von klein nach gross", a: "<span class='titel'>Reihenfolge der Siedlungsgroessen</span>Weiler &rarr; Dorf &rarr; Kleinstadt (bis 20.000) &rarr; Mittelstadt (bis 100.000) &rarr; Grossstadt (ab 100.000) &rarr; Millionenstadt (ab 1.000.000)" }
+];
+
+var klimaKarten = [
+  { f: "Was ist der Unterschied zwischen Wetter und Klima?", a: "<span class='titel blau'>Wetter = kurzfristig, Klima = langfristig</span>Wetter: aktueller Zustand heute. Klima: Durchschnitt ueber mindestens 30 Jahre. Merksatz: Wetter ist, was du anziehst. Klima ist, was im Schrank haengt." },
+  { f: "Was zeigt die rote Linie in einem Klimadiagramm?", a: "<span class='titel blau'>Die monatliche Durchschnittstemperatur</span>Je hoeher die Linie, desto waermer der Monat. Abgelesen auf der linken Y-Achse in Grad Celsius." },
+  { f: "Was zeigen die blauen Balken im Klimadiagramm?", a: "<span class='titel blau'>Den monatlichen Niederschlag in mm</span>Je hoeher der Balken, desto mehr Regen oder Schnee in diesem Monat. Abgelesen auf der rechten Y-Achse in Millimeter." },
+  { f: "Was steht auf der X-Achse des Klimadiagramms?", a: "<span class='titel blau'>Die 12 Monate des Jahres</span>Von Januar bis Dezember, meist abgekuerzt als J F M A M J J A S O N D." },
+  { f: "Wie erkennst du den waermsten Monat im Klimadiagramm?", a: "<span class='titel blau'>Hoechster Punkt der roten Temperaturlinie</span>Den Monat an der X-Achse ablesen, dann den Wert an der linken Y-Achse ablesen. In Deutschland oft Juli oder August." },
+  { f: "Wie erkennst du eine Regenzeit im Klimadiagramm?", a: "<span class='titel blau'>Mehrere hohe blaue Balken hintereinander</span>Wenn viele Monate in Folge hohe Niederschlagsbalken haben, spricht man von einer Regenzeit. Bei wenigen, niedrigen Balken: Trockenzeit." },
+  { f: "Was ist Niederschlag?", a: "<span class='titel blau'>Alle Wasserformen die vom Himmel fallen</span>Dazu gehoert: Regen, Schnee, Hagel, Graupel, Tau. Gemessen wird er in Millimeter (mm) mit einem Regenmesser." },
+  { f: "Was ist das gemaeßigte Klima und wo kommt es vor?", a: "<span class='titel blau'>Vier Jahreszeiten, moderate Temperaturen</span>Typisch fuer Mitteleuropa, z.B. Deutschland. Weder zu heiss noch zu kalt, gleichmaessig Niederschlag ueber das Jahr verteilt." },
+  { f: "Wie unterscheidet sich tropisches Klima von gemaessigtem Klima?", a: "<span class='titel blau'>Tropisch: heiss und feucht das ganze Jahr</span>Gemaessigt: vier Jahreszeiten, kuehler im Winter. Im Klimadiagramm: Tropisch = Temperaturlinie immer hoch und wenig Schwankung, sehr hohe Balken." },
+  { f: "Was bedeutet arides Klima?", a: "<span class='titel blau'>Trockenklima mit sehr wenig Niederschlag</span>Arid = trocken. Die blauen Balken sind sehr niedrig oder fast nicht vorhanden. Temperaturen oft sehr hoch. Typisch fuer Wuesten wie die Sahara." },
+  { f: "Nennte 5 Klimaelemente, die in einem Klimadiagramm oder einer Klimastation gemessen werden", a: "<span class='titel blau'>Die wichtigsten Klimaelemente</span>1. Temperatur (Grad C)<br>2. Niederschlag (mm)<br>3. Luftfeuchtigkeit (%)<br>4. Windstaerke und -richtung<br>5. Sonnenstunden pro Tag" }
+];
+
+var zustand = {
+  stadt: { karten: stadtKarten.slice(), index: 0, gedreht: false },
+  klima: { karten: klimaKarten.slice(), index: 0, gedreht: false }
+};
+
+var aktuellerTab = 'stadt';
+var aktuellerMode = 'karten';
+
+function zeigeKarte(typ) {
+  var s = zustand[typ];
+  var k = s.karten[s.index];
+  var total = s.karten.length;
+  document.getElementById('z-' + typ).textContent = (s.index + 1) + ' / ' + total;
+  document.getElementById('fp-' + typ).style.width = ((s.index + 1) / total * 100) + '%';
+  document.getElementById(typ + '-frage').textContent = k.f;
+  document.getElementById(typ + '-antwort').innerHTML = k.a;
+  var el = document.getElementById('karte-' + typ);
+  if (s.gedreht) { el.classList.add('gedreht'); } else { el.classList.remove('gedreht'); }
+}
+
+function dreheKarte(typ) {
+  zustand[typ].gedreht = !zustand[typ].gedreht;
+  document.getElementById('karte-' + typ).classList.toggle('gedreht');
+}
+
+function naechste(typ) {
+  var s = zustand[typ];
+  s.index = (s.index + 1) % s.karten.length;
+  s.gedreht = false;
+  zeigeKarte(typ);
+}
+
+function vorige(typ) {
+  var s = zustand[typ];
+  s.index = (s.index - 1 + s.karten.length) % s.karten.length;
+  s.gedreht = false;
+  zeigeKarte(typ);
+}
+
+function mischen(typ) {
+  var s = zustand[typ];
+  for (var i = s.karten.length - 1; i > 0; i--) {
+    var j = Math.floor(Math.random() * (i + 1));
+    var tmp = s.karten[i]; s.karten[i] = s.karten[j]; s.karten[j] = tmp;
+  }
+  s.index = 0;
+  s.gedreht = false;
+  zeigeKarte(typ);
+}
+
+function wechselTab(tab) {
+  aktuellerTab = tab;
+  document.getElementById('tab-stadt').className = 'tab' + (tab === 'stadt' ? ' aktiv-stadt' : '');
+  document.getElementById('tab-klima').className = 'tab' + (tab === 'klima' ? ' aktiv-klima' : '');
+  zeigeBereich();
+}
+
+function wechselMode(mode) {
+  aktuellerMode = mode;
+  document.getElementById('btn-karten').className = 'mode-btn karten' + (mode === 'karten' ? ' aktiv' : '');
+  document.getElementById('btn-info').className = 'mode-btn info' + (mode === 'info' ? ' aktiv' : '');
+  zeigeBereich();
+}
+
+function zeigeBereich() {
+  var ids = ['stadt-karten','stadt-info','klima-karten','klima-info'];
+  for (var i = 0; i < ids.length; i++) {
+    document.getElementById(ids[i]).className = 'bereich';
+  }
+  document.getElementById(aktuellerTab + '-' + aktuellerMode).className = 'bereich sichtbar';
+}
+
+function toggleInfo(kopf) {
+  var koerper = kopf.nextElementSibling;
+  var pfeil = kopf.querySelector('.info-pfeil');
+  if (koerper.classList.contains('offen')) {
+    koerper.classList.remove('offen');
+    pfeil.classList.remove('offen');
+  } else {
+    koerper.classList.add('offen');
+    pfeil.classList.add('offen');
+  }
+}
+
+zeigeKarte('stadt');
+zeigeKarte('klima');
+</script>
+</body>
+</html>
