@@ -1,0 +1,144 @@
+/* Gemeinsames Stylesheet. Keine externen Schriften oder Ressourcen. */
+:root {
+  --text: #1a1a2e;
+  --grau: #5b6878;
+  --hintergrund: #f0f4f8;
+  --weiss: #ffffff;
+  --akzent: #2b5fa8;
+  --fach: #2b5fa8;
+  --fach-hell: #e9f0fb;
+  --radius: 16px;
+  --schatten: 0 4px 16px rgba(0, 0, 0, 0.1);
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+html { font-size: 112.5%; } /* 18 px Basisschrift */
+
+body {
+  font-family: system-ui, -apple-system, "Segoe UI", Arial, Helvetica, sans-serif;
+  background: var(--hintergrund);
+  color: var(--text);
+  min-height: 100vh;
+  line-height: 1.45;
+}
+
+.container {
+  max-width: 760px;
+  margin: 0 auto;
+  padding: 20px 16px 56px;
+}
+
+/* Kopf */
+.seitenkopf { text-align: center; padding: 20px 0 8px; }
+.seitenkopf h1 { font-size: 2rem; font-weight: 900; color: var(--fach); }
+.seitenkopf p { color: var(--grau); font-weight: bold; margin-top: 4px; }
+.kopf-icon { display: block; font-size: 2.6rem; margin-bottom: 4px; }
+
+/* Brotkrumen */
+.brot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+  font-size: 0.9rem;
+  font-weight: bold;
+}
+.brot a {
+  display: inline-block;
+  padding: 10px 6px;           /* grosse Touch-Flaeche */
+  color: var(--akzent);
+  text-decoration: none;
+}
+.brot a:hover { text-decoration: underline; }
+.brot-trenner { color: var(--grau); }
+.brot-aktuell { color: var(--grau); padding: 10px 6px; }
+
+/* Abschnitte */
+.abschnitt { margin-top: 28px; }
+.abschnitt h2 {
+  font-size: 0.85rem;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  color: var(--grau);
+  margin: 0 0 10px 4px;
+}
+
+/* Kachel-Raster */
+.raster {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 14px;
+  margin-top: 16px;
+}
+.abschnitt .raster { margin-top: 0; }
+@media (max-width: 520px) { .raster { grid-template-columns: 1fr; } }
+
+.kachel {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-height: 84px;
+  padding: 16px 18px;
+  background: var(--weiss);
+  border-radius: var(--radius);
+  border-left: 8px solid var(--fach);
+  box-shadow: var(--schatten);
+  color: var(--text);
+  text-decoration: none;
+  transition: transform 0.15s, box-shadow 0.15s;
+  -webkit-tap-highlight-color: transparent;
+}
+a.kachel:hover, a.kachel:focus-visible {
+  transform: translateY(-3px);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.14);
+}
+a.kachel:active { background: var(--fach-hell); }
+a.kachel:focus-visible, .knopf:focus-visible, .brot a:focus-visible {
+  outline: 3px solid var(--akzent);
+  outline-offset: 2px;
+}
+.kachel-icon {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 52px;
+  height: 52px;
+  font-size: 1.9rem;
+  border-radius: 14px;
+  background: var(--fach-hell);
+}
+.kachel-text { display: flex; flex-direction: column; }
+.kachel-titel { font-size: 1.15rem; font-weight: 900; color: var(--fach); }
+.kachel-unter { font-size: 0.85rem; font-weight: bold; color: var(--grau); margin-top: 2px; }
+.kachel-inaktiv { opacity: 0.6; box-shadow: none; border: 2px dashed #b9c3cf; border-left: 8px solid var(--fach); }
+
+/* Hinweis- und Fehlertexte */
+.leer {
+  margin-top: 28px;
+  padding: 28px 20px;
+  text-align: center;
+  background: var(--weiss);
+  border: 2px dashed var(--fach);
+  border-radius: var(--radius);
+  color: var(--grau);
+  font-weight: bold;
+  font-size: 1.1rem;
+}
+.knopf {
+  display: inline-block;
+  margin-top: 16px;
+  padding: 14px 24px;
+  background: var(--akzent);
+  color: #fff;
+  border-radius: 50px;
+  font-weight: bold;
+  text-decoration: none;
+}
+.seitenkopf + .knopf { display: block; width: max-content; margin: 16px auto 0; }
+
+@media (prefers-reduced-motion: reduce) {
+  .kachel { transition: none; }
+  a.kachel:hover { transform: none; }
+}
