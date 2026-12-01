@@ -26,6 +26,7 @@ fach.html             Fachseite,    Aufruf: fach.html?k=<klassen-id>&f=<fach-id>
 css/style.css         gemeinsames Stylesheet (Seiten für Navigation)
 js/app.js             baut Start-, Klassen- und Fachseite aus data/struktur.js
 js/zurueck.js         blendet in Lerneinheiten eine "← Zurück"-Leiste ein
+js/europe-map.js      wiederverwendbare Europakarte (Länderumrisse + Projektion), siehe unten
 data/struktur.js      zentrale Konfiguration (window.STRUKTUR)
 <schulart>/klasse-<n>/<fach>/<einheit>.html    Lerneinheiten
 lernkarten_*.html     nur Weiterleitungen für alte, bereits geteilte Links
@@ -66,6 +67,37 @@ werden komplett aus `data/struktur.js` gerendert.
    Eintrag `{ titel, datei, status: "fertig" }` ergänzen. Neue Klasse oder neues
    Fach: nur den jeweiligen Eintrag in `schularten` bzw. `faecher` ergänzen.
 
+## Wiederverwendbare Europakarte (js/europe-map.js)
+
+- Setzt `window.EUROPE_MAP` mit `countries` (je `id` = ISO-A3, `n` = Name, `d` = SVG-Pfad),
+  `width`, `height` und `project(lon, lat)` -> `[x, y]` in Karteneinheiten (viewBox `0 0 width height`).
+- **Quelle:** Natural Earth `ne_50m_admin_0_countries` (Public Domain, naturalearthdata.com).
+- **Auflösung/Vereinfachung:** 1:50m, danach Douglas-Peucker (Toleranz 0,35 Einheiten bei 2000 Einheiten
+  Breite), Flächen unter 4 Einheiten² entfernt, nur Außenringe, auf den Europa-Ausschnitt zugeschnitten,
+  Koordinaten auf ganze Zahlen gerundet. Grönland und Antarktis fehlen absichtlich. Größe ca. 54 KB.
+- **Projektion:** Lambert-Kegelprojektion, Standardparallelen 35°/65°, Zentrum 52°N 15°E.
+- **Neu erzeugen:** `quellen/europe-map/build-europe-map.ps1` (Windows PowerShell, kein Node/Python nötig),
+  Anleitung in `quellen/europe-map/README.md`. Die Datei nicht von Hand ändern.
+- Die handgebauten Umrisse der Europakarte (`europa-karte.html`, `quellen/europakarte/`) sind davon
+  unabhängig und werden hier nicht verwendet.
+
+## Lerneinheiten mit eigener Datendatei (Muster)
+
+`gymnasium/klasse-6/erdkunde/european-climatic-regions.html` trennt Daten und Darstellung:
+`european-climatic-regions-daten.js` (Städte, Regionen, Texte, Key Terms, Phrasen, Fragen, Musterantworten)
+setzt `window.CLIMATE`; die HTML-Datei enthält nur Darstellung und Logik. Texte oder Fragen ändern: nur die
+`-daten.js` bearbeiten.
+
+- Fragen: Liste `questions` am Ende der Datei (`mc`, `tf`, `map`; Stufen `wissen`/`anwenden`). Jede Frage hat
+  genau eine richtige Antwort und eine Erklärung. Vergleichsfragen leiten sich aus `CITIES` ab und zeigen die
+  verwendeten Werte (`values`) in der Auswertung.
+- Klimaregionen auf der Karte sind eigene, schematische Polygone (`K` = gemeinsame Grenzketten, `REGIONS[].rings`).
+  Nicht 1:1 nach der Buchkarte (© Westermann) gezeichnet.
+- Lernstand (localStorage, Schlüssel `lernkarten.gym6.erdkunde.climate.v1`): nur Trefferzähler je Thema,
+  Bestwert "Find it" und Datum, keine Namen. Alles in try/catch, Hinweis wenn nicht verfügbar.
+- Urheberrecht: keine Buchfotos oder -scans, keine Buchtexte. Wörtlich übernommen sind nur die fünf Key Terms
+  und die "Helpful words and phrases".
+
 ## Datenschutz
 
 - Keine Tracker, keine Analytics, keine externen Ressourcen.
@@ -76,7 +108,7 @@ werden komplett aus `data/struktur.js` gerendert.
 
 ## Arbeitsregeln
 
-- Nicht committen und nicht pushen, außer der Nutzer verlangt es ausdrücklich.
+- Nach jeder abgeschlossenen Aufgabe sofort committen (klare Commit-Nachricht). Nur vor dem Push nachfragen; nie ohne ausdrückliche Bestätigung pushen.
 - Bestehende Lerneinheiten nicht inhaltlich ändern, außer als eigener,
   abgesprochener Schritt.
 
@@ -93,3 +125,31 @@ steht, ändern sich keine Zeilennummern).
 | `gymnasium/klasse-5/erdkunde/staedte-klima.html` | 1000 | Grammatik: „Unterschied zwischen Stuttgarter und Roms Klima“ |
 | `gymnasium/klasse-5/biologie/fische-amphibien.html` | 388, 416, 418, 604, 606, 608, 609 u. a. (ca. 29 Zeilen) | Umlaute fehlen oder Buchstabe verloren („Kiemenblattchen“, „Vorwartsschub“, „Manovrieren“, „schlagt“, „ahnlich“) |
 | beide Lernkarten-Dateien | – | Dateien sind ASCII bzw. mit ae/oe/ue; beim Beheben der Umlaute Zeichenkodierung UTF-8 sicherstellen |
+
+## Offene Punkte
+
+Stand der Einheit "European Climatic Regions" (Status in `struktur.js`: `in-arbeit`, bei Freigabe auf `fertig`).
+
+1. **Aufgabenstil nicht am Unterricht kalibriert.** Es gibt kein Zusatzmaterial (Arbeitsblätter, Hefteinträge,
+   frühere Arbeit). Aufgabentypen orientieren sich nur an Tasks 1 bis 3 des Buchs. Bei neuem Material Wortwahl
+   und Aufgabentypen anpassen.
+2. **Temperaturspanne:** Das Buch nennt sie nur für Irland (klein) und Russland (hoch). Bei Tromsø, Helsinki,
+   Rome und Berlin steht in der Tabelle grau "im Buch nicht genannt". Keine Werte aus den Kurven ableiten.
+   Quizfragen und Lückentexte zur Spanne nur zu Irland und Russland.
+3. **Key-Term-Erklärungen** sind eigene Formulierungen (Grundlage: Angaben des Auftraggebers), das Buch definiert
+   die Begriffe nicht. Zwei Angaben wurden angepasst, weil sie den Buchkacheln widersprachen: "continental ... hot
+   summers" (M5 Finnland: kühle Sommer) und "maritime ... mild winters" (M3 Norwegen: lange kalte Winter).
+   "Far from the sea / near the sea" und "big temperature range" bei continental sind nicht ausdrücklich im Buch
+   belegt. Bitte fachlich prüfen.
+4. **T und P** sind als Jahresmittel und Jahressumme gelesen; das Buch schreibt nur "T = ..., P = ...".
+5. **Helsinki-Kachel:** "dry winters" und "most precipitation in winter falls as snow" sind knapp widersprüchlich.
+   Es gibt keine Frage, die das gegeneinander ausspielt.
+6. **Helpful words and phrases** sind im Buch nur "for TASK 2" angegeben; für Task 3 werden dieselben verwendet.
+   Zeichensetzung und Silbentrennung der dritten Wendung ("Whereas ... it is ...") sind nach dem Foto abgelesen.
+   Baustein 5 ("In contrast to ... the temperature is higher / lower than in ...") ist grammatisch unklar; sein
+   Beispielsatz ist eine eigene Formulierung. Alle Beispielsätze und Musterantworten bitte prüfen.
+7. **Klimaregionen** sind schematisch (eigene Polygone, nur an die Lage der Zonen im Buch angelehnt). Graue Flächen
+   gehören zu keiner der sechs Regionen.
+8. **Koordinaten/Werte** der sechs Städte sind vom Foto gelesen (Helsinki: Länge am Rand der Kachel schwer lesbar).
+9. **Nicht im Browser-Pane geprüft:** Doppelklick-Start per `file://`, echter Druck bzw. PDF-Export (Print-CSS ist
+   vorhanden, Inhalt und Aufbau der Druckansicht wurden geprüft).
