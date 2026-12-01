@@ -1,0 +1,449 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Europa – Länder und Hauptstädte</title>
+<style>
+:root{--ink:#1f2a37;--muted:#5b6776;--line:#d9dee5;--card:#ffffff;--bg:#f3f6fa;--brand:#1d6fb8;--brand-d:#14558f;--ok:#2e9e50;--bad:#d64545;--warn:#e69a1c;--sea:#cfe8f7}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;-webkit-text-size-adjust:100%}
+header{display:flex;flex-wrap:wrap;align-items:center;gap:10px 18px;padding:12px 16px;background:#fff;border-bottom:1px solid var(--line)}
+h1{font-size:20px;margin:0;line-height:1.2}
+h1 small{display:block;font-size:12px;font-weight:500;color:var(--muted)}
+.tabs{display:flex;gap:6px;margin-left:auto}
+.tab{border:1px solid var(--line);background:#fff;color:var(--ink);padding:8px 14px;border-radius:999px;font-size:14px;font-weight:600;cursor:pointer}
+.tab[aria-selected=true]{background:var(--brand);border-color:var(--brand);color:#fff}
+.filters{display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:8px 16px;background:#fff;border-bottom:1px solid var(--line)}
+.chip{display:inline-flex;align-items:center;gap:6px;border:1.5px solid var(--line);background:#fff;border-radius:999px;padding:4px 10px;font-size:12.5px;cursor:pointer;user-select:none}
+.chip i{width:11px;height:11px;border-radius:50%;display:inline-block;border:1px solid rgba(0,0,0,.25)}
+.chip[aria-pressed=false]{opacity:.5;text-decoration:line-through}
+.filters .sp{flex:1}
+.filters label{font-size:12.5px;color:var(--muted);display:flex;gap:5px;align-items:center;cursor:pointer}
+main{display:grid;grid-template-columns:minmax(0,1fr) 390px;gap:14px;padding:14px;max-width:1500px;margin:0 auto}
+#mapwrap{position:relative;background:var(--sea);border:1px solid var(--line);border-radius:14px;overflow:hidden;height:calc(100vh - 150px);min-height:420px}
+svg{width:100%;height:100%;display:block;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none}
+svg:active{cursor:grabbing}
+.ctx{fill:#dedede;stroke:#b5b5b5;stroke-width:1;vector-effect:non-scaling-stroke}
+.c{fill:var(--g,#eee);stroke:#4b5563;stroke-width:1;vector-effect:non-scaling-stroke;stroke-linejoin:round;cursor:pointer;transition:fill .15s}
+.c:hover{filter:brightness(.93)}
+.quiz .c{fill:#f1ecdd}
+.c.dim{opacity:.4}
+.quiz .c.ok{fill:#9fdca6}.quiz .c.part{fill:#f6d58a}.quiz .c.miss{fill:#f3a3a3}.quiz .c.done{fill:#c9d6e6}
+.c.sel{stroke:#0b3d6b;stroke-width:3}
+.c.cur{fill:#ffb347!important;stroke:#d9480f;stroke-width:3}
+.dot{stroke-width:1.5}
+.ring{fill:none;stroke:#d9480f;stroke-width:3;vector-effect:non-scaling-stroke;pointer-events:none;animation:pulse 1.1s ease-in-out infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.25}}
+.lbl{font-weight:700;fill:#13202e;paint-order:stroke;stroke:#fff;stroke-width:3.5px;stroke-linejoin:round;pointer-events:none;text-anchor:middle}
+.cap{fill:#b3261e;stroke:#fff;stroke-width:1.5;vector-effect:non-scaling-stroke;pointer-events:none}
+.captxt{font-weight:600;fill:#7a1713;paint-order:stroke;stroke:#fff;stroke-width:3px;stroke-linejoin:round;pointer-events:none}
+.zoom{position:absolute;right:10px;top:10px;display:flex;flex-direction:column;gap:6px}
+.zoom button{width:38px;height:38px;border-radius:10px;border:1px solid var(--line);background:#fff;font-size:20px;line-height:1;cursor:pointer;font-weight:700;color:var(--ink)}
+.hint{position:absolute;left:10px;bottom:8px;font-size:12px;color:#335;background:rgba(255,255,255,.8);padding:3px 8px;border-radius:8px;pointer-events:none}
+aside{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;align-self:start;max-height:calc(100vh - 150px);overflow:auto}
+aside h2{font-size:17px;margin:0 0 8px}
+.big{font-size:26px;font-weight:800;line-height:1.15;margin:2px 0}
+.lab{font-size:12px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);font-weight:700;margin-top:10px}
+.p{color:var(--muted);font-size:14px;line-height:1.45;margin:6px 0}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+button.b{border:0;background:var(--brand);color:#fff;font-weight:700;font-size:15px;padding:10px 16px;border-radius:10px;cursor:pointer}
+button.b:hover{background:var(--brand-d)}
+button.b.alt{background:#fff;color:var(--ink);border:1.5px solid var(--line)}
+button.b.alt:hover{background:#f4f6f8}
+button.b:disabled{opacity:.5;cursor:default}
+.field{margin-top:12px}
+.field label{display:block;font-size:13px;font-weight:700;margin-bottom:4px}
+.field input{width:100%;font-size:18px;padding:10px 12px;border:2px solid var(--line);border-radius:10px;outline:none;background:#fff;color:var(--ink)}
+.field input:focus{border-color:var(--brand)}
+.field input.ok{border-color:var(--ok);background:#effaf1}
+.field input.bad{border-color:var(--bad);background:#fdf1f1}
+.msg{font-size:14px;margin-top:4px;min-height:18px}
+.msg.ok{color:#1f7a3a}.msg.bad{color:#b02a2a}
+.bar{height:10px;background:#e8edf3;border-radius:6px;overflow:hidden;margin:6px 0 2px}
+.bar>div{height:100%;background:var(--ok);width:0;transition:width .3s}
+.score{display:flex;justify-content:space-between;font-size:13px;color:var(--muted)}
+.banner{border-radius:12px;padding:10px 12px;margin-top:12px;font-size:15px}
+.banner.ok{background:#e6f6ea;color:#17602e}.banner.bad{background:#fdecec;color:#8a2323}.banner.info{background:#eaf3fc;color:#174a7a}
+table{border-collapse:collapse;width:100%;font-size:14px}
+td,th{padding:5px 6px;border-bottom:1px solid #eceff3;text-align:left;vertical-align:top}
+th{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+tr.click{cursor:pointer}tr.click:hover{background:#f3f8fd}
+td.g{font-weight:700;background:#f7f9fb;font-size:12.5px;color:#41536a}
+.x{color:var(--bad);text-decoration:line-through}.y{color:#1f7a3a;font-weight:700}
+details{margin-top:12px}summary{cursor:pointer;font-weight:700;font-size:14px}
+.note{font-size:12px;color:var(--muted);margin-top:12px;line-height:1.4}
+@media (max-width:900px){
+ main{grid-template-columns:1fr;padding:8px}
+ #mapwrap{height:52vh;min-height:300px}
+ aside{max-height:none}
+ .tabs{margin-left:0;width:100%}.tab{flex:1;text-align:center}
+ h1{font-size:18px}
+}
+</style>
+</head>
+<body>
+<header>
+  <h1>Europe Map Trainer<small>Learn the countries and capitals of Europe</small></h1>
+  <div class="tabs" role="tablist">
+    <button class="tab" role="tab" data-mode="learn">1 · Learn</button>
+    <button class="tab" role="tab" data-mode="practice">2 · Practice</button>
+    <button class="tab" role="tab" data-mode="test">3 · Test</button>
+  </div>
+</header>
+<div class="filters" id="filters"></div>
+<main>
+  <div id="mapwrap">
+    <svg id="svg" aria-label="Map of Europe"></svg>
+    <div class="zoom"><button id="zin" aria-label="Zoom in">+</button><button id="zout" aria-label="Zoom out">−</button><button id="zhome" aria-label="Reset view" style="font-size:15px">⌂</button></div>
+    <div class="hint">Drag to move · scroll or pinch to zoom</div>
+  </div>
+  <aside id="panel"></aside>
+</main>
+
+<script>
+const D = {"ctx":[[[-12,25],[-12,33],[-9.8,35.2],[-5.9,35.8],[-2.2,35.1],[0,35.8],[3,36.8],[8,36.9],[10.2,37.3],[11,37.0],[10.6,35.8],[11.1,35.2],[10.2,34.0],[11.0,33.3],[15.2,32.3],[20,32.0],[25,31.8],[32,31.3],[34.2,31.3],[35,32.8],[35.9,34.6],[36,35.8],[36.2,36.7],[34.6,36.7],[32.5,36.1],[30.6,36.8],[29.0,36.6],[27.4,37.0],[27.25,37.85],[26.3,38.3],[26.8,39.2],[26.2,39.95],[26.2,40.4],[26.2,40.85],[26.6,41.35],[26.35,41.7],[26.6,41.95],[27.3,42.05],[28.0,42.0],[28.9,41.25],[31.0,41.15],[33.0,42.0],[35.1,42.0],[36.5,41.3],[38.0,40.95],[40.0,41.0],[41.5,41.5],[41.8,42.2],[41.0,43.0],[40.0,43.4],[45,42.5],[45,25]]],"countries":{"IS":{"n":"Iceland","c":"Reykjavik","g":"Northern Europe","r":[[[-22.7,63.85],[-21.2,63.75],[-19.0,63.45],[-16.2,63.8],[-14.0,64.5],[-13.6,65.1],[-14.8,66.0],[-16.2,66.5],[-18.2,66.15],[-20.0,65.9],[-22.5,66.4],[-24.5,65.5],[-22.5,65.4],[-22.0,64.8],[-22.9,64.35]]],"cap":[-21.9,64.15]},"NO":{"n":"Norway","c":"Oslo","g":"Northern Europe","r":[[[11.2,59.0],[10.5,59.0],[9.7,58.8],[8.5,58.2],[7.5,58.0],[7.0,58.0],[6.0,58.3],[5.6,58.9],[5.2,59.5],[5.0,60.2],[4.9,61.0],[5.0,61.9],[5.8,62.4],[6.8,62.8],[8.0,63.4],[9.0,63.7],[10.0,64.0],[11.0,64.8],[12.2,65.5],[12.8,66.2],[13.7,67.2],[14.9,67.9],[15.5,68.4],[16.5,68.9],[17.5,69.3],[18.9,69.8],[20.3,70.0],[21.4,70.35],[23.0,70.7],[25.0,71.1],[26.5,71.0],[28.0,71.1],[29.5,70.8],[31.0,70.35],[30.8,69.8],[29.9,69.6],[28.95,69.05],[28.4,69.7],[27.9,70.05],[27.0,69.9],[25.8,69.4],[24.9,68.85],[23.6,68.65],[22.3,68.7],[21.2,69.0],[20.55,69.06],[19.9,68.4],[18.3,68.55],[17.0,68.0],[16.0,67.6],[15.4,66.8],[14.5,66.1],[13.6,65.0],[13.0,64.0],[12.2,63.2],[12.2,62.2],[12.4,61.4],[12.8,60.5],[12.2,59.9],[11.8,59.4]]],"cap":[10.75,59.91]},"SE":{"n":"Sweden","c":"Stockholm","g":"Northern Europe","r":[[[20.55,69.06],[19.9,68.4],[18.3,68.55],[17.0,68.0],[16.0,67.6],[15.4,66.8],[14.5,66.1],[13.6,65.0],[13.0,64.0],[12.2,63.2],[12.2,62.2],[12.4,61.4],[12.8,60.5],[12.2,59.9],[11.8,59.4],[11.2,59.0],[11.1,58.4],[11.9,57.7],[12.5,56.9],[12.9,56.2],[12.85,55.6],[13.35,55.35],[14.3,55.55],[14.8,56.1],[15.7,56.15],[16.4,56.7],[16.65,57.5],[16.5,58.5],[17.5,58.9],[18.4,59.4],[18.9,59.8],[17.4,60.6],[17.2,61.0],[17.4,62.3],[18.3,62.9],[17.7,63.5],[19.5,63.9],[20.3,63.7],[21.3,64.4],[21.2,64.9],[22.1,65.6],[23.2,65.7],[24.15,65.8],[23.8,66.3],[23.65,67.0],[23.5,67.9],[22.8,68.4],[21.8,68.6],[20.9,68.95]],[[18.1,57.9],[18.7,57.3],[18.2,56.95],[18.0,57.4]]],"cap":[18.07,59.33]},"FI":{"n":"Finland","c":"Helsinki","g":"Northern Europe","r":[[[24.15,65.8],[23.8,66.3],[23.65,67.0],[23.5,67.9],[22.8,68.4],[21.8,68.6],[20.9,68.95],[20.55,69.06],[21.2,69.0],[22.3,68.7],[23.6,68.65],[24.9,68.85],[25.8,69.4],[27.0,69.9],[27.9,70.05],[28.4,69.7],[28.95,69.05],[29.2,68.3],[30.0,67.7],[29.3,66.9],[28.6,66.2],[29.6,65.4],[30.1,64.0],[30.7,63.3],[31.6,62.9],[30.8,62.3],[30.0,61.8],[28.9,61.0],[28.2,60.55],[26.8,60.4],[24.9,60.15],[23.3,59.9],[22.9,59.82],[22.2,60.4],[21.5,61.1],[21.8,61.7],[21.5,62.8],[22.6,63.6],[23.1,63.9],[24.5,64.7],[25.4,65.0],[24.9,65.6]]],"cap":[24.94,60.17]},"DK":{"n":"Denmark","c":"Copenhagen","g":"Northern Europe","r":[[[9.45,54.8],[8.65,54.9],[8.3,55.3],[8.1,55.6],[8.15,56.2],[8.15,56.8],[8.6,57.1],[9.4,57.2],[10.0,57.6],[10.6,57.75],[10.5,57.3],[10.35,56.8],[10.9,56.5],[10.5,56.15],[10.0,55.8],[9.7,55.5],[9.65,55.0]],[[11.1,55.5],[11.2,55.95],[12.0,56.1],[12.6,56.05],[12.6,55.6],[12.4,55.1],[12.0,54.95],[11.5,55.0]],[[9.8,55.35],[10.0,55.6],[10.7,55.65],[10.9,55.3],[10.4,55.05],[9.9,55.1]]],"cap":[12.57,55.68]},"EE":{"n":"Estonia","c":"Tallinn","g":"Baltic States","r":[[[24.35,57.87],[25.2,57.8],[26.0,57.8],[26.9,57.6],[27.35,57.55],[27.6,58.3],[27.6,58.9],[28.05,59.45],[26.5,59.5],[25.0,59.65],[24.0,59.4],[23.5,59.1],[23.7,58.55],[24.4,58.4]],[[21.8,58.6],[22.7,58.55],[22.5,58.2],[22.0,58.0],[21.8,58.3]]],"cap":[24.75,59.44]},"LV":{"n":"Latvia","c":"Riga","g":"Baltic States","r":[[[21.07,56.08],[21.05,56.8],[21.6,57.55],[22.6,57.75],[23.2,57.35],[24.1,57.05],[24.35,57.87],[25.2,57.8],[26.0,57.8],[26.9,57.6],[27.35,57.55],[27.9,57.0],[28.15,56.15],[27.3,56.0],[26.6,55.7],[26.2,55.7],[25.2,56.15],[24.1,56.2],[23.1,56.35],[22.0,56.4]]],"cap":[24.1,56.95]},"LT":{"n":"Lithuania","c":"Vilnius","g":"Baltic States","r":[[[23.5,53.95],[22.8,54.36],[22.7,54.65],[22.1,54.95],[21.25,55.27],[21.07,56.08],[22.0,56.4],[23.1,56.35],[24.1,56.2],[25.2,56.15],[26.2,55.7],[26.6,55.7],[26.0,55.1],[25.7,54.6],[25.0,54.15]]],"cap":[25.28,54.69]},"GB":{"n":"United Kingdom","c":"London","g":"British Isles","r":[[[-5.7,50.05],[-4.1,50.35],[-2.45,50.6],[-0.1,50.8],[1.4,51.15],[0.7,51.45],[1.7,52.65],[0.35,52.95],[0.1,53.6],[-0.4,54.3],[-1.4,55.0],[-2.0,55.8],[-3.2,56.0],[-2.6,56.4],[-2.1,57.15],[-1.8,57.65],[-3.3,57.7],[-4.0,57.6],[-3.05,58.65],[-5.0,58.6],[-5.8,57.5],[-5.7,56.7],[-5.5,56.0],[-5.7,55.3],[-5.05,54.85],[-4.0,54.75],[-3.3,54.95],[-3.5,54.4],[-3.05,53.4],[-4.2,53.3],[-4.6,53.4],[-4.7,52.8],[-4.1,52.5],[-4.7,52.0],[-5.3,51.8],[-4.0,51.6],[-3.0,51.5],[-3.0,51.2],[-4.5,51.0]],[[-7.25,55.05],[-6.5,55.25],[-5.95,55.2],[-5.85,54.7],[-5.5,54.45],[-5.75,54.15],[-6.15,54.0],[-6.7,54.0],[-7.3,54.15],[-7.85,54.25],[-8.15,54.45],[-7.8,54.75]]],"cap":[-0.13,51.51]},"IE":{"n":"Ireland","c":"Dublin","g":"British Isles","r":[[[-6.15,54.0],[-6.1,53.4],[-6.0,52.9],[-6.4,52.2],[-7.0,52.1],[-8.3,51.8],[-9.5,51.5],[-10.3,51.9],[-10.4,52.2],[-9.8,52.55],[-9.4,53.1],[-10.0,53.45],[-9.9,54.2],[-8.6,54.3],[-8.4,54.7],[-8.2,55.1],[-7.4,55.4],[-7.25,55.05],[-7.8,54.75],[-8.15,54.45],[-7.85,54.25],[-7.3,54.15],[-6.7,54.0]]],"cap":[-6.26,53.35]},"FR":{"n":"France","c":"Paris","g":"Western Europe","r":[[[-1.8,43.4],[-0.7,42.9],[0.7,42.8],[1.45,42.6],[2.0,42.35],[3.17,42.43],[3.9,43.4],[4.8,43.4],[6.0,43.1],[7.5,43.78],[6.9,44.4],[7.1,44.9],[6.75,45.5],[6.85,45.95],[6.1,46.2],[6.45,46.45],[6.95,47.0],[7.15,47.5],[7.58,47.59],[7.6,48.1],[7.8,48.6],[8.2,49.03],[7.0,49.2],[6.37,49.46],[5.95,49.5],[5.82,49.55],[5.4,49.95],[4.85,50.15],[4.2,50.3],[3.6,50.5],[3.1,50.78],[2.55,51.08],[1.85,50.95],[1.6,50.2],[0.2,49.7],[-1.6,49.65],[-1.6,48.7],[-2.7,48.7],[-4.7,48.4],[-4.3,47.8],[-2.8,47.5],[-2.2,47.2],[-1.2,46.0],[-1.2,45.5],[-1.25,44.5],[-1.55,43.5]],[[8.6,42.4],[9.4,43.0],[9.55,42.6],[9.3,41.5],[8.8,41.6]]],"cap":[2.35,48.86]},"BE":{"n":"Belgium","c":"Brussels","g":"Western Europe","r":[[[5.82,49.55],[5.4,49.95],[4.85,50.15],[4.2,50.3],[3.6,50.5],[3.1,50.78],[2.55,51.08],[3.37,51.37],[4.25,51.37],[4.75,51.45],[5.5,51.2],[5.7,50.77],[6.02,50.75],[6.35,50.3],[6.13,50.13],[5.8,49.85]]],"cap":[4.35,50.85]},"NL":{"n":"Netherlands","c":"Amsterdam","g":"Western Europe","r":[[[6.02,50.75],[5.7,50.77],[5.5,51.2],[4.75,51.45],[4.25,51.37],[3.37,51.37],[3.9,51.8],[4.5,52.4],[4.75,52.95],[5.5,53.4],[6.9,53.45],[7.2,53.25],[7.05,52.65],[6.95,52.45],[6.75,52.05],[6.1,51.85],[6.2,51.35]]],"cap":[4.9,52.37]},"LU":{"n":"Luxembourg","c":"Luxembourg","g":"Western Europe","r":[[[6.37,49.46],[5.95,49.5],[5.82,49.55],[5.8,49.85],[6.13,50.13],[6.5,49.8]]],"cap":[6.13,49.61]},"DE":{"n":"Germany","c":"Berlin","g":"Western Europe","r":[[[7.2,53.25],[7.05,52.65],[6.95,52.45],[6.75,52.05],[6.1,51.85],[6.2,51.35],[6.02,50.75],[6.35,50.3],[6.13,50.13],[6.5,49.8],[6.37,49.46],[7.0,49.2],[8.2,49.03],[7.8,48.6],[7.6,48.1],[7.58,47.59],[8.1,47.6],[8.7,47.7],[9.2,47.6],[9.6,47.55],[10.2,47.3],[10.45,47.55],[11.0,47.4],[12.2,47.65],[12.95,47.6],[13.0,47.45],[13.05,47.95],[13.5,48.5],[13.84,48.77],[12.9,49.3],[12.45,49.7],[12.1,50.3],[12.6,50.4],[13.4,50.6],[14.3,50.9],[14.82,50.87],[15.0,51.05],[14.75,51.5],[14.7,52.1],[14.55,52.6],[14.2,53.0],[14.25,53.5],[14.25,53.93],[13.7,54.2],[13.4,54.6],[12.5,54.4],[11.5,54.0],[10.9,53.95],[11.1,54.4],[10.2,54.45],[9.9,54.8],[9.45,54.8],[8.65,54.9],[8.6,54.3],[8.9,53.9],[8.4,53.5],[7.9,53.65],[7.2,53.7]]],"cap":[13.4,52.52]},"CH":{"n":"Switzerland","c":"Bern","g":"Central Europe","r":[[[6.85,45.95],[6.1,46.2],[6.45,46.45],[6.95,47.0],[7.15,47.5],[7.58,47.59],[8.1,47.6],[8.7,47.7],[9.2,47.6],[9.6,47.55],[9.5,47.1],[10.2,46.85],[10.47,46.85],[10.15,46.25],[9.3,46.45],[9.0,45.85],[8.45,46.25],[7.85,45.92]]],"cap":[7.45,46.95]},"AT":{"n":"Austria","c":"Vienna","g":"Central Europe","r":[[[9.6,47.55],[10.2,47.3],[10.45,47.55],[11.0,47.4],[12.2,47.65],[12.95,47.6],[13.0,47.45],[13.05,47.95],[13.5,48.5],[13.84,48.77],[14.7,48.6],[15.0,48.95],[16.0,48.75],[16.95,48.6],[17.15,48.0],[16.85,47.7],[16.45,47.4],[16.1,46.85],[15.2,46.65],[14.55,46.4],[13.7,46.52],[12.7,46.65],[12.2,47.1],[11.5,47.0],[10.47,46.85],[10.2,46.85],[9.5,47.1]]],"cap":[16.37,48.21]},"CZ":{"n":"Czechia","c":"Prague","g":"Central Europe","r":[[[13.84,48.77],[12.9,49.3],[12.45,49.7],[12.1,50.3],[12.6,50.4],[13.4,50.6],[14.3,50.9],[14.82,50.87],[15.5,50.8],[16.4,50.6],[16.9,50.2],[17.8,50.3],[18.55,49.95],[18.85,49.52],[18.1,49.15],[17.5,48.85],[16.95,48.6],[16.0,48.75],[15.0,48.95],[14.7,48.6]]],"cap":[14.42,50.09]},"SK":{"n":"Slovakia","c":"Bratislava","g":"Central Europe","r":[[[16.95,48.6],[17.15,48.0],[17.8,47.75],[18.8,47.85],[19.7,48.2],[20.5,48.55],[21.5,48.5],[22.15,48.4],[22.5,48.9],[22.55,49.08],[21.8,49.4],[20.5,49.4],[19.8,49.2],[19.5,49.6],[18.85,49.52],[18.1,49.15],[17.5,48.85]]],"cap":[17.11,48.15]},"PL":{"n":"Poland","c":"Warsaw","g":"Central Europe","r":[[[14.82,50.87],[15.0,51.05],[14.75,51.5],[14.7,52.1],[14.55,52.6],[14.2,53.0],[14.25,53.5],[14.25,53.93],[15.5,54.2],[16.8,54.55],[18.0,54.8],[18.8,54.7],[18.7,54.4],[19.4,54.37],[20.5,54.4],[21.5,54.3],[22.8,54.36],[23.5,53.95],[23.9,53.0],[23.2,52.5],[23.6,52.0],[23.6,51.5],[24.1,50.85],[23.5,50.4],[22.7,49.9],[22.55,49.08],[21.8,49.4],[20.5,49.4],[19.8,49.2],[19.5,49.6],[18.85,49.52],[18.55,49.95],[17.8,50.3],[16.9,50.2],[16.4,50.6],[15.5,50.8]]],"cap":[21.01,52.23]},"HU":{"n":"Hungary","c":"Budapest","g":"Central Europe","r":[[[16.1,46.85],[16.3,46.65],[16.6,46.47],[17.3,46.0],[18.0,45.75],[18.7,45.9],[19.0,45.95],[19.6,46.15],[20.25,46.1],[21.1,46.3],[21.4,46.9],[22.0,47.5],[22.9,47.95],[22.15,48.4],[21.5,48.5],[20.5,48.55],[19.7,48.2],[18.8,47.85],[17.8,47.75],[17.15,48.0],[16.85,47.7],[16.45,47.4]]],"cap":[19.04,47.5]},"SI":{"n":"Slovenia","c":"Ljubljana","g":"Balkans","r":[[[13.7,46.52],[13.6,46.0],[13.7,45.8],[13.65,45.55],[14.4,45.45],[14.95,45.5],[15.3,45.75],[15.7,45.85],[16.0,46.3],[16.6,46.47],[16.3,46.65],[16.1,46.85],[15.2,46.65],[14.55,46.4]]],"cap":[14.51,46.06]},"HR":{"n":"Croatia","c":"Zagreb","g":"Balkans","r":[[[13.65,45.55],[14.4,45.45],[14.95,45.5],[15.3,45.75],[15.7,45.85],[16.0,46.3],[16.6,46.47],[17.3,46.0],[18.0,45.75],[18.7,45.9],[19.0,45.95],[19.05,45.5],[19.3,45.2],[19.0,44.9],[18.4,45.1],[17.4,45.15],[16.6,45.2],[16.0,45.2],[16.2,44.8],[15.75,44.65],[15.75,44.2],[16.3,43.9],[17.0,43.5],[17.5,43.1],[17.65,42.93],[17.0,43.2],[16.4,43.5],[15.95,43.5],[15.3,44.0],[14.9,44.5],[14.6,45.0],[14.35,45.3],[14.15,45.0],[13.9,44.8],[13.55,45.1]],[[17.57,42.9],[17.95,42.8],[18.2,42.62],[18.45,42.5],[18.4,42.42],[17.95,42.62],[17.62,42.85]]],"cap":[15.98,45.81]},"BA":{"n":"Bosnia and Herzegovina","c":"Sarajevo","g":"Balkans","r":[[[19.0,44.9],[18.4,45.1],[17.4,45.15],[16.6,45.2],[16.0,45.2],[16.2,44.8],[15.75,44.65],[15.75,44.2],[16.3,43.9],[17.0,43.5],[17.5,43.1],[17.65,42.93],[17.58,42.9],[17.95,42.8],[18.2,42.62],[18.45,42.5],[18.45,42.7],[18.75,43.0],[19.2,43.5],[19.45,43.7],[19.15,44.3],[19.35,44.65]]],"cap":[18.41,43.86]},"RS":{"n":"Serbia","c":"Belgrade","g":"Balkans","r":[[[19.0,45.95],[19.6,46.15],[20.25,46.1],[20.8,45.7],[21.3,45.25],[21.7,44.9],[22.5,44.6],[22.7,44.25],[22.4,43.7],[22.9,43.2],[22.4,42.85],[22.35,42.3],[21.75,42.25],[21.55,42.7],[21.2,43.05],[20.8,43.2],[20.3,43.0],[19.75,43.2],[19.45,43.7],[19.15,44.3],[19.35,44.65],[19.0,44.9],[19.3,45.2],[19.05,45.5]]],"cap":[20.46,44.82]},"ME":{"n":"Montenegro","c":"Podgorica","g":"Balkans","r":[[[19.45,43.7],[19.75,43.2],[20.3,43.0],[20.15,42.75],[20.1,42.55],[19.65,42.65],[19.35,42.3],[19.37,41.85],[18.9,42.0],[18.5,42.35],[18.45,42.5],[18.45,42.7],[18.75,43.0],[19.2,43.5]]],"cap":[19.26,42.44]},"XK":{"n":"Kosovo","c":"Pristina","g":"Balkans","r":[[[21.75,42.25],[21.55,42.7],[21.2,43.05],[20.8,43.2],[20.3,43.0],[20.15,42.75],[20.1,42.55],[20.4,42.35],[20.55,42.0],[21.0,42.15],[21.5,42.25]]],"cap":[21.17,42.67]},"AL":{"n":"Albania","c":"Tirana","g":"Balkans","r":[[[19.37,41.85],[19.35,42.3],[19.65,42.65],[20.1,42.55],[20.4,42.35],[20.55,42.0],[20.55,41.6],[20.45,41.2],[20.7,40.95],[20.98,40.85],[20.5,40.4],[20.15,39.95],[20.0,39.65],[19.9,39.85],[19.4,40.4],[19.4,41.0],[19.5,41.5]]],"cap":[19.82,41.33]},"MK":{"n":"North Macedonia","c":"Skopje","g":"Balkans","r":[[[21.75,42.25],[22.35,42.3],[22.9,42.0],[22.95,41.35],[22.4,41.15],[21.8,40.95],[20.98,40.85],[20.7,40.95],[20.45,41.2],[20.55,41.6],[20.55,42.0],[21.0,42.15],[21.5,42.25]]],"cap":[21.43,42.0]},"BG":{"n":"Bulgaria","c":"Sofia","g":"Eastern Europe","r":[[[22.7,44.25],[23.5,43.85],[24.7,43.7],[25.7,43.7],[26.7,44.0],[27.3,44.1],[28.0,43.9],[28.6,43.7],[28.0,43.35],[27.9,42.75],[27.7,42.3],[28.0,42.0],[27.3,42.05],[26.6,41.95],[26.35,41.7],[25.3,41.3],[24.5,41.5],[23.4,41.4],[22.95,41.35],[22.9,42.0],[22.35,42.3],[22.4,42.85],[22.9,43.2],[22.4,43.7]]],"cap":[23.32,42.7]},"RO":{"n":"Romania","c":"Bucharest","g":"Eastern Europe","r":[[[27.55,48.45],[26.4,48.2],[25.2,47.9],[24.2,47.95],[22.9,47.95],[22.0,47.5],[21.4,46.9],[21.1,46.3],[20.25,46.1],[20.8,45.7],[21.3,45.25],[21.7,44.9],[22.5,44.6],[22.7,44.25],[23.5,43.85],[24.7,43.7],[25.7,43.7],[26.7,44.0],[27.3,44.1],[28.0,43.9],[28.6,43.7],[28.65,44.3],[29.0,44.9],[29.65,45.2],[28.2,45.45],[28.9,45.3],[29.65,45.2],[28.2,45.45],[28.15,45.65],[28.1,46.3],[27.55,47.15],[26.7,47.7],[26.6,48.25]]],"cap":[26.1,44.43]},"MD":{"n":"Moldova","c":"Chisinau","g":"Eastern Europe","r":[[[28.2,45.45],[28.7,45.95],[29.65,46.3],[30.1,46.55],[29.95,47.4],[29.2,47.95],[28.4,48.15],[27.55,48.45],[26.6,48.25],[26.7,47.7],[27.55,47.15],[28.1,46.3],[28.15,45.65]]],"cap":[28.83,47.01]},"UA":{"n":"Ukraine","c":"Kyiv","g":"Eastern Europe","r":[[[31.78,52.1],[33.5,52.35],[35.1,51.5],[35.8,50.4],[37.4,50.4],[38.0,49.9],[40.1,49.6],[40.0,48.3],[39.7,47.8],[38.2,47.1],[37.0,46.7],[35.3,46.25],[35.0,45.85],[36.55,45.35],[35.6,44.9],[34.4,44.5],[33.5,44.55],[32.5,45.35],[33.2,45.95],[33.7,46.2],[32.5,46.35],[31.8,46.6],[30.8,46.4],[30.3,45.85],[29.65,45.2],[28.9,45.3],[28.2,45.45],[28.7,45.95],[29.65,46.3],[30.1,46.55],[29.95,47.4],[29.2,47.95],[28.4,48.15],[27.55,48.45],[26.4,48.2],[25.2,47.9],[24.2,47.95],[22.9,47.95],[22.15,48.4],[22.5,48.9],[22.55,49.08],[22.7,49.9],[23.5,50.4],[24.1,50.85],[23.6,51.5],[24.5,51.9],[26.4,51.85],[28.0,51.55],[29.3,51.4],[30.6,51.35]]],"cap":[30.52,50.45]},"BY":{"n":"Belarus","c":"Minsk","g":"Eastern Europe","r":[[[23.5,53.95],[25.0,54.15],[25.7,54.6],[26.0,55.1],[26.6,55.7],[27.3,56.0],[28.15,56.15],[30.9,55.6],[30.9,55.0],[31.5,54.2],[31.2,53.3],[32.4,53.1],[31.78,52.1],[30.6,51.35],[29.3,51.4],[28.0,51.55],[26.4,51.85],[24.5,51.9],[23.6,51.5],[23.6,52.0],[23.2,52.5],[23.9,53.0]]],"cap":[27.56,53.9]},"RU":{"n":"Russia","c":"Moscow","g":"Eastern Europe","r":[[[28.95,69.05],[29.9,69.6],[30.8,69.8],[33.0,69.5],[37.0,69.1],[41.2,67.2],[45,67.0],[45,42.5],[40.0,43.4],[37.4,44.8],[37.9,46.0],[38.2,47.1],[39.7,47.8],[40.0,48.3],[40.1,49.6],[38.0,49.9],[37.4,50.4],[35.8,50.4],[35.1,51.5],[33.5,52.35],[31.78,52.1],[32.4,53.1],[31.2,53.3],[31.5,54.2],[30.9,55.0],[30.9,55.6],[28.15,56.15],[27.9,57.0],[27.35,57.55],[27.6,58.3],[27.6,58.9],[28.05,59.45],[29.3,60.0],[28.2,60.55],[28.9,61.0],[30.0,61.8],[30.8,62.3],[31.6,62.9],[30.7,63.3],[30.1,64.0],[29.6,65.4],[28.6,66.2],[29.3,66.9],[30.0,67.7],[29.2,68.3]],[[19.4,54.37],[20.5,54.4],[21.5,54.3],[22.8,54.36],[22.7,54.65],[22.1,54.95],[21.25,55.27],[20.0,54.95]]],"cap":[37.62,55.75]},"GR":{"n":"Greece","c":"Athens","g":"Southern Europe","r":[[[22.95,41.35],[22.4,41.15],[21.8,40.95],[20.98,40.85],[20.5,40.4],[20.15,39.95],[20.0,39.65],[20.2,39.55],[20.7,38.9],[21.1,38.3],[22.4,38.4],[21.65,38.2],[21.1,37.85],[21.6,37.5],[22.0,36.9],[22.45,36.45],[23.2,36.5],[23.1,37.55],[23.1,37.95],[24.0,37.7],[24.0,38.2],[23.3,38.85],[23.0,39.4],[22.6,40.0],[22.85,40.55],[23.8,40.3],[24.4,40.85],[25.2,40.95],[26.2,40.85],[26.6,41.35],[26.35,41.7],[25.3,41.3],[24.5,41.5],[23.4,41.4]],[[23.5,35.3],[24.6,35.4],[26.3,35.3],[26.2,35.0],[24.5,34.9],[23.5,35.2]]],"cap":[23.73,37.98]},"IT":{"n":"Italy","c":"Rome","g":"Southern Europe","r":[[[7.5,43.78],[6.9,44.4],[7.1,44.9],[6.75,45.5],[6.85,45.95],[7.85,45.92],[8.45,46.25],[9.0,45.85],[9.3,46.45],[10.15,46.25],[10.47,46.85],[11.5,47.0],[12.2,47.1],[12.7,46.65],[13.7,46.52],[13.6,46.0],[13.7,45.8],[13.65,45.55],[12.3,45.4],[12.5,44.3],[13.5,43.6],[14.2,42.45],[16.1,41.9],[16.9,41.1],[18.5,40.1],[17.2,40.45],[17.1,39.1],[16.05,37.95],[15.65,38.1],[15.9,38.7],[16.0,39.3],[15.6,40.0],[14.8,40.65],[14.25,40.85],[13.5,41.2],[12.6,41.45],[12.25,41.75],[11.1,42.4],[10.6,42.9],[10.3,43.55],[9.8,44.05],[8.9,44.4],[8.0,43.85]],[[8.2,41.1],[9.3,41.25],[9.7,40.5],[9.6,39.2],[9.1,39.1],[8.4,39.1],[8.4,39.9],[8.2,40.9]],[[12.45,38.0],[13.4,38.2],[15.65,38.28],[15.1,37.3],[15.1,36.7],[14.4,36.75],[13.0,37.5]]],"cap":[12.5,41.9]},"ES":{"n":"Spain","c":"Madrid","g":"Southern Europe","r":[[[-8.87,41.87],[-8.8,42.3],[-9.3,42.9],[-8.4,43.4],[-7.0,43.6],[-5.0,43.55],[-3.0,43.45],[-1.8,43.4],[-0.7,42.9],[0.7,42.8],[1.45,42.6],[2.0,42.35],[3.17,42.43],[3.2,41.9],[2.2,41.3],[0.9,40.7],[-0.3,39.5],[0.2,38.7],[-0.7,37.6],[-2.2,36.7],[-4.4,36.7],[-5.35,36.1],[-6.3,36.5],[-7.4,37.17],[-7.3,38.2],[-7.1,38.9],[-7.0,39.7],[-6.9,40.5],[-6.2,41.6],[-7.1,41.9],[-8.2,42.15]],[[2.35,39.55],[3.45,39.7],[3.1,39.95],[2.7,39.7]]],"cap":[-3.7,40.42]},"PT":{"n":"Portugal","c":"Lisbon","g":"Southern Europe","r":[[[-8.87,41.87],[-8.2,42.15],[-7.1,41.9],[-6.2,41.6],[-6.9,40.5],[-7.0,39.7],[-7.1,38.9],[-7.3,38.2],[-7.4,37.17],[-8.99,37.02],[-8.8,38.4],[-9.5,38.78],[-9.4,39.4],[-8.9,40.6],[-8.7,41.2]]],"cap":[-9.14,38.72]},"MT":{"n":"Malta","c":"Valletta","g":"Southern Europe","r":[[[14.2,35.88],[14.55,35.95],[14.5,35.82],[14.3,35.8]]],"cap":[14.51,35.9]},"CY":{"n":"Cyprus","c":"Nicosia","g":"Southern Europe","r":[[[32.3,35.0],[32.9,35.15],[34.0,35.65],[34.55,35.7],[34.0,35.0],[33.0,34.65],[32.3,34.7]]],"cap":[33.38,35.17]}},"dots":{"AD":{"n":"Andorra","c":"Andorra la Vella","g":"Southern Europe","cap":[1.55,42.55]},"MC":{"n":"Monaco","c":"Monaco","g":"Western Europe","cap":[7.42,43.74]},"LI":{"n":"Liechtenstein","c":"Vaduz","g":"Central Europe","cap":[9.55,47.15]},"SM":{"n":"San Marino","c":"San Marino","g":"Southern Europe","cap":[12.45,43.94]},"VA":{"n":"Vatican City","c":"Vatican City","g":"Southern Europe","cap":[12.45,41.9]}}};
+
+/* ---------- entities ---------- */
+const ENT = {};
+Object.entries(D.countries).forEach(([id,c])=>{ENT[id]={id,name:c.n,cap:c.c,group:c.g,rings:c.r,ll:c.cap,dot:false}});
+Object.entries(D.dots).forEach(([id,c])=>{ENT[id]={id,name:c.n,cap:c.c,group:c.g,rings:[],ll:c.cap,dot:true}});
+const IDS = Object.keys(ENT);
+const SHORT = {BA:'Bosnia & Herz.',MK:'N. Macedonia',GB:'UK',VA:'Vatican',LI:'Liechtenstein',AD:'Andorra'};
+const AN = { // alternative accepted spellings for countries
+  GB:['UK','U.K.','Great Britain','Britain'], BA:['Bosnia','Bosnia Herzegovina','Bosnia & Herzegovina'],
+  MK:['Macedonia','Republic of Macedonia'], CZ:['Czech Republic'], NL:['The Netherlands','Holland'],
+  RU:['Russian Federation'], MD:['Republic of Moldova'], IE:['Republic of Ireland'],
+  VA:['Vatican','Vatican City State','Holy See'], XK:['Republic of Kosovo']};
+const AC = { // alternative accepted spellings for capitals
+  UA:['Kiev'], XK:['Prishtina'], MD:['Kishinev'], CH:['Berne'], LU:['Luxembourg City'], CZ:['Praha'],
+  AT:['Wien'], DK:['Kobenhavn'], PT:['Lisboa'], IT:['Roma'], BE:['Bruxelles'], MC:['Monaco-Ville'],
+  SM:['City of San Marino'], AD:['Andorra'], VA:['Vatican'], RU:['Moskva'], IS:['Reykjavík']};
+const GROUPS = [
+  ['Northern Europe','#b9dfc4'],['Baltic States','#f3d9a3'],['British Isles','#d9c7ec'],['Western Europe','#f5c6bd'],
+  ['Central Europe','#c3d7f1'],['Balkans','#efe2a0'],['Eastern Europe','#ebbf9b'],['Southern Europe','#bfe3d6']];
+const GCOL = Object.fromEntries(GROUPS);
+
+/* ---------- projection (Lambert conformal conic) ---------- */
+const RAD=Math.PI/180, P1=35, P2=65, P0=52, L0=12;
+const N_=Math.log(Math.cos(P1*RAD)/Math.cos(P2*RAD))/Math.log(Math.tan(Math.PI/4+P2*RAD/2)/Math.tan(Math.PI/4+P1*RAD/2));
+const F_=Math.cos(P1*RAD)*Math.pow(Math.tan(Math.PI/4+P1*RAD/2),N_)/N_;
+const rho=p=>F_/Math.pow(Math.tan(Math.PI/4+p*RAD/2),N_);
+function rawProj(lon,lat){const th=N_*(lon-L0)*RAD;return [rho(lat)*Math.sin(th), rho(P0)-rho(lat)*Math.cos(th)];}
+const XMIN=rawProj(-24,45)[0], XMAX=rawProj(46,58)[0], YMIN=rawProj(0,34)[1]-0.02, YMAX=rawProj(0,71.5)[1]+0.02;
+const S=2000, W=(XMAX-XMIN)*S, H=(YMAX-YMIN)*S;
+function proj(lon,lat){const [x,y]=rawProj(lon,lat);return [(x-XMIN)*S,(YMAX-y)*S];}
+
+/* ---------- SVG scene ---------- */
+const NS='http://www.w3.org/2000/svg';
+const svg=document.getElementById('svg'), wrap=document.getElementById('mapwrap');
+const mk=(tag,attrs={},parent)=>{const e=document.createElementNS(NS,tag);for(const k in attrs)e.setAttribute(k,attrs[k]);if(parent)parent.appendChild(e);return e;};
+const ringD=rg=>'M'+rg.map(p=>proj(p[0],p[1]).map(v=>v.toFixed(1)).join(',')).join('L')+'Z';
+mk('rect',{x:-W,y:-H,width:W*3,height:H*3,fill:'#cfe8f7'},svg);
+const gCtx=mk('g',{},svg), gLand=mk('g',{},svg), gMark=mk('g',{},svg);
+D.ctx.forEach(rg=>mk('path',{d:ringD(rg),class:'ctx'},gCtx));
+const pathEl={}, scaled=[]; // scaled: elements whose size is kept constant on screen
+function centroid(rg){ // area weighted centroid in projected coordinates
+  const q=rg.map(p=>proj(p[0],p[1]));let a=0,cx=0,cy=0;
+  for(let i=0;i<q.length;i++){const [x0,y0]=q[i],[x1,y1]=q[(i+1)%q.length];const f=x0*y1-x1*y0;a+=f;cx+=(x0+x1)*f;cy+=(y0+y1)*f;}
+  a/=2;return [cx/(6*a),cy/(6*a),Math.abs(a)];
+}
+IDS.forEach(id=>{
+  const e=ENT[id];
+  if(e.dot){
+    const [x,y]=proj(...e.ll);e.c=[x,y];
+    const el=mk('circle',{cx:x,cy:y,r:6,class:'c dot','data-id':id},gLand);el.style.setProperty('--g',GCOL[e.group]);
+    pathEl[id]=el;scaled.push([el,'r',6]);
+  }else{
+    let best=null;
+    e.rings.forEach(rg=>{const c=centroid(rg);if(!best||c[2]>best[2])best=c;});
+    e.c=[best[0],best[1]];
+    const el=mk('path',{d:e.rings.map(ringD).join(''),class:'c','data-id':id},gLand);
+    el.style.setProperty('--g',GCOL[e.group]);pathEl[id]=el;
+  }
+});
+IDS.filter(i=>ENT[i].dot).forEach(i=>gLand.appendChild(pathEl[i])); // dots on top
+const ringEl=mk('circle',{r:18,class:'ring',display:'none'},gMark);scaled.push([ringEl,'r',20]);
+const labelEls={}, capEls={};
+function lbl(text,x,y,cls,size){const t=mk('text',{x,y,class:cls},gMark);t.textContent=text;scaled.push([t,'fs',size]);return t;}
+
+/* ---------- view (pan / zoom) ---------- */
+let view={cx:W/2,cy:H/2,z:1}, s0=1, K=1;
+function fit(){const cw=wrap.clientWidth||800,ch=wrap.clientHeight||600;s0=Math.min(cw/W,ch/H);applyView();}
+function clampView(){view.z=Math.min(30,Math.max(1,view.z));view.cx=Math.min(W,Math.max(0,view.cx));view.cy=Math.min(H,Math.max(0,view.cy));}
+function applyView(){
+  clampView();
+  const cw=wrap.clientWidth||800,ch=wrap.clientHeight||600;
+  K=1/(s0*view.z);const w=cw*K,h=ch*K;
+  svg.setAttribute('viewBox',(view.cx-w/2)+' '+(view.cy-h/2)+' '+w+' '+h);
+  scaled.forEach(([el,what,px])=>{
+    if(what==='r')el.setAttribute('r',px*K);
+    else if(what==='fs')el.setAttribute('font-size',px*K);
+    if(el.tagName==='text'&&el.dataset.dx){el.setAttribute('x',+el.dataset.x+ +el.dataset.dx*K);el.setAttribute('y',+el.dataset.y+ +el.dataset.dy*K);}
+  });
+  document.querySelectorAll('.lbl').forEach(t=>t.style.strokeWidth=(3.5*K)+'px');
+  document.querySelectorAll('.captxt').forEach(t=>t.style.strokeWidth=(3*K)+'px');
+  document.querySelectorAll('.capdot').forEach(c=>c.setAttribute('r',4*K));
+}
+function zoomAt(f,mx,my){ // mx,my = map coords to keep fixed
+  const nz=Math.min(30,Math.max(1,view.z*f));f=nz/view.z;
+  view.cx=mx-(mx-view.cx)/f;view.cy=my-(my-view.cy)/f;view.z=nz;applyView();
+}
+function toMap(px,py){const r=svg.getBoundingClientRect();return [view.cx+(px-r.left-r.width/2)*K,view.cy+(py-r.top-r.height/2)*K];}
+function zoomTo(id){
+  const e=ENT[id];let xs=[],ys=[];
+  if(e.dot){view.cx=e.c[0];view.cy=e.c[1];view.z=Math.max(view.z,6);applyView();return;}
+  e.rings.forEach(rg=>{if(rg.length<5&&e.rings.length>1)return;rg.forEach(p=>{const q=proj(p[0],p[1]);xs.push(q[0]);ys.push(q[1]);});});
+  const x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys);
+  const cw=wrap.clientWidth,ch=wrap.clientHeight;
+  view.cx=(x0+x1)/2;view.cy=(y0+y1)/2;
+  view.z=Math.max(1,Math.min(10,0.6*Math.min(cw/((x1-x0)*s0),ch/((y1-y0)*s0))));applyView();
+}
+document.getElementById('zin').onclick=()=>zoomAt(1.6,view.cx,view.cy);
+document.getElementById('zout').onclick=()=>zoomAt(1/1.6,view.cx,view.cy);
+document.getElementById('zhome').onclick=()=>{view={cx:W/2,cy:H/2,z:1};applyView();};
+svg.addEventListener('wheel',e=>{e.preventDefault();const [mx,my]=toMap(e.clientX,e.clientY);zoomAt(Math.pow(1.0018,-e.deltaY),mx,my);},{passive:false});
+const ptrs=new Map();let moved=0,startT=null,pinch0=null;
+svg.addEventListener('pointerdown',e=>{ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY});moved=0;startT=e.target;if(ptrs.size===2){const [a,b]=[...ptrs.values()];pinch0={d:Math.hypot(a.x-b.x,a.y-b.y),z:view.z};}});
+window.addEventListener('pointermove',e=>{
+  const p=ptrs.get(e.pointerId);if(!p)return;
+  const dx=e.clientX-p.x,dy=e.clientY-p.y;
+  if(ptrs.size===1){moved+=Math.abs(dx)+Math.abs(dy);view.cx-=dx*K;view.cy-=dy*K;applyView();}
+  else if(ptrs.size===2&&pinch0){
+    p.x=e.clientX;p.y=e.clientY;const [a,b]=[...ptrs.values()];const d=Math.hypot(a.x-b.x,a.y-b.y);
+    const [mx,my]=toMap((a.x+b.x)/2,(a.y+b.y)/2);zoomAt((pinch0.z*d/pinch0.d)/view.z,mx,my);moved=99;return;}
+  p.x=e.clientX;p.y=e.clientY;
+});
+function endPtr(e){
+  const had=ptrs.has(e.pointerId);ptrs.delete(e.pointerId);if(ptrs.size<2)pinch0=null;
+  if(had&&moved<6&&e.type==='pointerup'){const t=(e.target.closest&&e.target.closest('[data-id]'));if(t)onPick(t.getAttribute('data-id'));}
+}
+window.addEventListener('pointerup',endPtr);window.addEventListener('pointercancel',endPtr);
+window.addEventListener('resize',fit);
+
+/* ---------- text matching ---------- */
+const norm=s=>(s||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/&/g,' and ').replace(/[^a-z\s]/g,' ').replace(/\s+/g,' ').trim().replace(/^the /,'');
+function lev(a,b){const m=a.length,n=b.length;if(!m)return n;if(!n)return m;let prev=Array.from({length:n+1},(_,j)=>j);
+  for(let i=1;i<=m;i++){const cur=[i];for(let j=1;j<=n;j++)cur[j]=Math.min(prev[j]+1,cur[j-1]+1,prev[j-1]+(a[i-1]===b[j-1]?0:1));prev=cur;}return prev[n];}
+const ALLN=new Set();IDS.forEach(i=>{[ENT[i].name,ENT[i].cap,...(AN[i]||[]),...(AC[i]||[])].forEach(s=>ALLN.add(norm(s)));});
+let allowTypos=true;
+function match(input,answers){
+  const n=norm(input);if(!n)return {ok:false};
+  const na=answers.map(norm);
+  if(na.includes(n))return {ok:true,typo:false};
+  if(!allowTypos||ALLN.has(n))return {ok:false};
+  for(const a of na){const tol=a.length>=9?2:(a.length>=5?1:0);if(tol&&lev(n,a)<=tol)return {ok:true,typo:true};}
+  return {ok:false};
+}
+const ansN=id=>[ENT[id].name,...(AN[id]||[])], ansC=id=>[ENT[id].cap,...(AC[id]||[])];
+
+/* ---------- state ---------- */
+let mode='learn', selGroups=new Set(GROUPS.map(g=>g[0])), subset=null;
+let status={}, cur=null, attempts=0, hintLvl=0, solvedNow=false;
+let showNames=false, showCaps=false, selected=null;
+let test=null; // {queue,i,answers,done}
+const $=s=>document.querySelector(s), panel=$('#panel');
+const poolIds=()=>subset?subset.slice():IDS.filter(i=>selGroups.has(ENT[i].group));
+const inPool=id=>subset?subset.includes(id):selGroups.has(ENT[id].group);
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;};
+
+/* ---------- map decoration ---------- */
+function clearMarks(){Object.values(labelEls).forEach(e=>e.remove());Object.values(capEls).forEach(a=>a.forEach(e=>e.remove()));for(const k in labelEls)delete labelEls[k];for(const k in capEls)delete capEls[k];}
+function addName(id){if(labelEls[id])return;const e=ENT[id];const t=lbl(SHORT[id]||e.name,e.c[0],e.c[1]+(e.dot?-10:0),'lbl',11);t.setAttribute('x',e.c[0]);t.setAttribute('y',e.c[1]);
+  if(e.dot){t.dataset.x=e.c[0];t.dataset.y=e.c[1];t.dataset.dx=0;t.dataset.dy=-10;}
+  labelEls[id]=t;}
+function addCap(id){if(capEls[id])return;const e=ENT[id];const [x,y]=proj(...e.ll);
+  const c=mk('circle',{cx:x,cy:y,r:4,class:'cap capdot'},gMark);
+  const t=lbl(e.cap,x,y,'captxt',10.5);t.setAttribute('text-anchor','start');t.dataset.x=x;t.dataset.y=y;t.dataset.dx=6;t.dataset.dy=-5;
+  capEls[id]=[c,t];}
+function refreshMap(){
+  clearMarks();
+  const quiz=mode!=='learn';svg.classList.toggle('quiz',quiz);
+  IDS.forEach(id=>{
+    const el=pathEl[id];const cls=['c'];if(ENT[id].dot)cls.push('dot');
+    if(!inPool(id))cls.push('dim');
+    if(quiz){
+      const st=status[id];if(st)cls.push(st);
+      if(id===cur&&!(test&&test.done))cls.push('cur');
+    }else if(id===selected)cls.push('sel');
+    el.setAttribute('class',cls.join(' '));
+    if(id===cur&&quiz&&!(test&&test.done))gLand.appendChild(el);
+  });
+  IDS.filter(i=>ENT[i].dot).forEach(i=>gLand.appendChild(pathEl[i]));
+  if(quiz&&cur&&!(test&&test.done)){const e=ENT[cur];ringEl.setAttribute('cx',e.c[0]);ringEl.setAttribute('cy',e.c[1]);ringEl.setAttribute('display','');}
+  else ringEl.setAttribute('display','none');
+  if(mode==='learn'){
+    if(showNames)IDS.forEach(addName);
+    if(showCaps)IDS.forEach(addCap);
+    if(selected){addName(selected);addCap(selected);}
+  }else if(mode==='practice'){
+    IDS.forEach(id=>{if(status[id]==='ok'){addName(id);}if(status[id]==='ok'||(id===cur&&solvedNow)){addCap(id);addName(id);}});
+  }else if(test&&test.done){IDS.forEach(id=>{if(test.queue.includes(id))addName(id);});}
+  applyView();
+}
+
+/* ---------- panels ---------- */
+function esc(s){return String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));}
+function progressHTML(){const pool=poolIds();const ok=pool.filter(i=>status[i]==='ok').length;
+  return '<div class="bar"><div style="width:'+(pool.length?100*ok/pool.length:0)+'%"></div></div><div class="score"><span>Mastered: <b>'+ok+' / '+pool.length+'</b></span><span>Still to learn: '+(pool.length-ok)+'</span></div>';}
+
+function renderLearn(){
+  const e=selected?ENT[selected]:null;
+  let h='<h2>Learn the map</h2>';
+  if(e){
+    h+='<div class="lab">Country</div><div class="big">'+esc(e.name)+'</div><div class="lab">Capital</div><div class="big" style="color:#b3261e">'+esc(e.cap)+'</div><div class="p">'+esc(e.group)+'</div>';
+  }else h+='<div class="banner info">Tap any country on the map to see its name and capital.</div>';
+  h+='<div class="row"><label class="chip" style="cursor:pointer"><input type="checkbox" id="cbNames"'+(showNames?' checked':'')+'> Show country names</label><label class="chip" style="cursor:pointer"><input type="checkbox" id="cbCaps"'+(showCaps?' checked':'')+'> Show capitals</label></div>';
+  h+='<div class="row"><button class="b" id="goPractice">Start practicing ▶</button></div>';
+  h+='<details open><summary>Study list (tap a row to find it on the map)</summary><table>';
+  GROUPS.forEach(([g])=>{const ids=IDS.filter(i=>ENT[i].group===g).sort((a,b)=>ENT[a].name.localeCompare(ENT[b].name));
+    h+='<tr><td class="g" colspan="2">'+esc(g)+'</td></tr>';
+    ids.forEach(i=>{h+='<tr class="click" data-row="'+i+'"><td>'+esc(ENT[i].name)+'</td><td>'+esc(ENT[i].cap)+'</td></tr>';});});
+  h+='</table></details><div class="note">Tiny states (Andorra, Monaco, Liechtenstein, San Marino, Vatican City) are shown as dots – zoom in to see them. Kosovo is recognised by many, but not all, countries. Grey areas are not part of the quiz.</div>';
+  panel.innerHTML=h;
+  $('#cbNames').onchange=e=>{showNames=e.target.checked;refreshMap();};
+  $('#cbCaps').onchange=e=>{showCaps=e.target.checked;refreshMap();};
+  $('#goPractice').onclick=()=>setMode('practice');
+  panel.querySelectorAll('[data-row]').forEach(r=>r.onclick=()=>{selected=r.dataset.row;renderLearn();refreshMap();zoomTo(selected);});
+}
+
+function pickNext(){
+  const pool=poolIds().filter(i=>status[i]!=='ok');
+  if(!pool.length){cur=null;return;}
+  const others=pool.filter(i=>i!==cur);cur=(others.length?others:pool)[Math.floor(Math.random()*(others.length||pool.length))];
+  attempts=0;hintLvl=0;solvedNow=false;
+}
+function renderPractice(){
+  const pool=poolIds();
+  let h='<h2>Practice</h2>'+(subset?'<div class="banner info">Practising your '+subset.length+' missed countries. <a href="#" id="clrSub">Back to all</a></div>':'');
+  h+=progressHTML();
+  if(!cur){
+    h+='<div class="banner ok" style="font-size:17px">🎉 Well done! You have mastered all '+pool.length+' countries in this selection.</div><div class="row"><button class="b" id="again">Practise again</button><button class="b alt" id="toTest">Try the Test ▶</button></div>';
+    panel.innerHTML=h;$('#again').onclick=()=>{pool.forEach(i=>delete status[i]);pickNext();renderPractice();refreshMap();};$('#toTest').onclick=()=>setMode('test');
+    const c=$('#clrSub');if(c)c.onclick=ev=>{ev.preventDefault();subset=null;status={};pickNext();renderPractice();refreshMap();};return;}
+  h+='<div class="p" style="margin-top:12px">Which country is <b style="color:#d9480f">highlighted in orange</b>? Type its name and its capital. (You can also tap a different country on the map.)</div>';
+  h+='<div class="field"><label for="inC">Country</label><input id="inC" autocomplete="off" autocapitalize="words" spellcheck="false"><div class="msg" id="mC"></div></div>';
+  h+='<div class="field"><label for="inK">Capital city</label><input id="inK" autocomplete="off" autocapitalize="words" spellcheck="false"><div class="msg" id="mK"></div></div>';
+  h+='<div id="hintBox"></div>';
+  h+='<div class="row"><button class="b" id="bCheck">Check ✓</button><button class="b alt" id="bHint">💡 Hint</button><button class="b alt" id="bShow">Show answer</button></div>';
+  panel.innerHTML=h;
+  const c=$('#clrSub');if(c)c.onclick=ev=>{ev.preventDefault();subset=null;status={};pickNext();renderPractice();refreshMap();};
+  $('#bCheck').onclick=checkPractice;$('#bHint').onclick=showHint;$('#bShow').onclick=showAnswer;
+  [$('#inC'),$('#inK')].forEach(i=>i.addEventListener('keydown',ev=>{if(ev.key==='Enter'){ev.preventDefault();if(i.id==='inC'&&!$('#inK').value)$('#inK').focus();else checkPractice();}}));
+  $('#inC').focus({preventScroll:true});
+}
+function setField(id,r,msgOk,msgBad){const i=$('#'+id),m=$('#m'+id.slice(2));i.classList.toggle('ok',r.ok);i.classList.toggle('bad',!r.ok);m.className='msg '+(r.ok?'ok':'bad');m.textContent=r.ok?msgOk:msgBad;}
+function checkPractice(){
+  const e=ENT[cur];const rc=match($('#inC').value,ansN(cur)),rk=match($('#inK').value,ansC(cur));
+  setField('inC',rc,'✓ Correct!'+(rc.typo?' Spelling: '+e.name:''),$('#inC').value.trim()?'✗ Not quite – try again.':'Type the country name.');
+  setField('inK',rk,'✓ Correct!'+(rk.typo?' Spelling: '+e.cap:''),$('#inK').value.trim()?'✗ Not quite – try again.':'Type the capital city.');
+  attempts++;
+  if(rc.ok&&rk.ok){
+    status[cur]='ok';solvedNow=true;
+    const n=poolIds().filter(i=>status[i]==='ok').length;
+    $('#hintBox').innerHTML='<div class="banner ok"><b>Correct!</b> '+esc(e.name)+' – '+esc(e.cap)+'</div>';
+    $('#bCheck').outerHTML='<button class="b" id="bNext">Next country ▶</button>';$('#bHint').remove();$('#bShow').remove();
+    $('#bNext').onclick=nextPractice;$('#bNext').focus();
+    refreshMap();renderScoreOnly();
+  }else if(attempts>=2){$('#hintBox').innerHTML='<div class="banner info">Stuck? Tap <b>Hint</b> or <b>Show answer</b>.</div>';}
+}
+function renderScoreOnly(){const sc=panel.querySelector('.score');if(sc){const b=panel.querySelector('.bar');const pool=poolIds();const ok=pool.filter(i=>status[i]==='ok').length;b.firstElementChild.style.width=(pool.length?100*ok/pool.length:0)+'%';sc.innerHTML='<span>Mastered: <b>'+ok+' / '+pool.length+'</b></span><span>Still to learn: '+(pool.length-ok)+'</span>';}}
+function nextPractice(){pickNext();renderPractice();refreshMap();}
+function showHint(){
+  const e=ENT[cur];hintLvl=Math.min(3,hintLvl+1);
+  const f=(s,n)=>{const w=s.split(' ');return w.map((x,k)=>k===0?x.slice(0,n)+'_'.repeat(Math.max(0,x.length-n)):'_'.repeat(x.length)).join('  ');};
+  const n=Math.min(hintLvl,2);
+  $('#hintBox').innerHTML='<div class="banner info">💡 <b>'+esc(f(e.name,n).split('').join(' ').replace(/ {3,}/g,'   '))+'</b><br>Capital: <b>'+esc(f(e.cap,n).split('').join(' ').replace(/ {3,}/g,'   '))+'</b><br><span style="font-size:13px">Region: '+esc(e.group)+'</span></div>';
+}
+function showAnswer(){
+  const e=ENT[cur];if(status[cur]!=='ok')status[cur]='miss';solvedNow=true;
+  $('#hintBox').innerHTML='<div class="banner bad"><b>'+esc(e.name)+'</b> – capital: <b>'+esc(e.cap)+'</b><br><span style="font-size:13px">It will come back later – you will get it!</span></div>';
+  $('#inC').value=e.name;$('#inK').value=e.cap;$('#inC').className='';$('#inK').className='';$('#mC').textContent='';$('#mK').textContent='';
+  $('#bCheck').outerHTML='<button class="b" id="bNext">Next country ▶</button>';$('#bHint').remove();$('#bShow').remove();
+  $('#bNext').onclick=()=>{pickNextKeepMiss();};$('#bNext').focus();
+  refreshMap();
+}
+function pickNextKeepMiss(){pickNext();renderPractice();refreshMap();}
+
+/* ---------- test ---------- */
+function renderTest(){
+  if(!test){
+    const n=poolIds().length;
+    panel.innerHTML='<h2>Test</h2><div class="p">Like the real exam: type the country <b>and</b> its capital for each highlighted area. No hints, one try each, and the results come at the end.</div><div class="banner info"><b>'+n+'</b> countries in your selection. Use the region buttons above to make the test shorter.</div><div class="row"><button class="b" id="start"'+(n?'':' disabled')+'>Start test ▶</button></div>';
+    $('#start').onclick=()=>{status={};test={queue:shuffle(poolIds()),i:0,answers:{},done:false};cur=test.queue[0];renderTest();refreshMap();};
+    return;
+  }
+  if(test.done){return renderResults();}
+  const n=test.queue.length;
+  panel.innerHTML='<h2>Test – question '+(test.i+1)+' of '+n+'</h2><div class="bar"><div style="width:'+(100*test.i/n)+'%"></div></div>'+
+   '<div class="p">Which country is <b style="color:#d9480f">highlighted in orange</b>? Type its name and its capital.</div>'+
+   '<div class="field"><label for="inC">Country</label><input id="inC" autocomplete="off" autocapitalize="words" spellcheck="false"></div>'+
+   '<div class="field"><label for="inK">Capital city</label><input id="inK" autocomplete="off" autocapitalize="words" spellcheck="false"></div>'+
+   '<div class="row"><button class="b" id="bNextQ">'+(test.i===n-1?'Finish ✓':'Next ▶')+'</button><button class="b alt" id="bAbort">Stop test</button></div>';
+  $('#bNextQ').onclick=submitTest;$('#bAbort').onclick=()=>{test=null;cur=null;status={};renderTest();refreshMap();};
+  [$('#inC'),$('#inK')].forEach(i=>i.addEventListener('keydown',ev=>{if(ev.key==='Enter'){ev.preventDefault();if(i.id==='inC'&&!$('#inK').value)$('#inK').focus();else submitTest();}}));
+  $('#inC').focus({preventScroll:true});
+}
+function submitTest(){
+  const id=test.queue[test.i];const c=$('#inC').value,k=$('#inK').value;
+  const rc=match(c,ansN(id)),rk=match(k,ansC(id));
+  test.answers[id]={c,k,cOk:rc.ok,kOk:rk.ok};
+  status[id]=(rc.ok&&rk.ok)?'ok':(rc.ok||rk.ok)?'part':'miss';
+  test.i++;
+  if(test.i>=test.queue.length){
+    test.done=true;cur=null;
+    test.queue.forEach(i=>{const a=test.answers[i];status[i]=(a.cOk&&a.kOk)?'ok':(a.cOk||a.kOk)?'part':'miss';});
+    renderResults();refreshMap();
+  }else{cur=test.queue[test.i];status[id]='done';renderTest();refreshMap();}
+}
+function renderResults(){
+  const q=test.queue,A=test.answers;const full=q.filter(i=>A[i].cOk&&A[i].kOk).length;
+  const pts=q.reduce((s,i)=>s+(A[i].cOk?1:0)+(A[i].kOk?1:0),0);const pct=Math.round(100*pts/(2*q.length));
+  const miss=q.filter(i=>!(A[i].cOk&&A[i].kOk));
+  let h='<h2>Results</h2><div class="big">'+pts+' / '+(2*q.length)+' points <span style="font-size:18px;color:var(--muted)">('+pct+'%)</span></div><div class="p">'+full+' of '+q.length+' countries completely right (country + capital).</div>';
+  h+='<div class="banner '+(pct>=80?'ok':pct>=50?'info':'bad')+'">'+(pct>=90?'🌟 Excellent!':pct>=75?'👍 Good job!':pct>=50?'Getting there – keep practising!':'Keep going – practise the red countries.')+'</div>';
+  h+='<div class="row"><button class="b" id="retry"'+(miss.length?'':' disabled')+'>Practise my '+miss.length+' mistakes</button><button class="b alt" id="again">New test</button></div>';
+  if(miss.length){h+='<div class="lab">What to review</div><table><tr><th>Country</th><th>Capital</th></tr>';
+    miss.forEach(i=>{const a=A[i],e=ENT[i];
+      h+='<tr><td>'+(a.cOk?'<span class="y">'+esc(e.name)+'</span>':(a.c.trim()?'<span class="x">'+esc(a.c)+'</span><br>':'<span class="x">(empty)</span><br>')+'<span class="y">'+esc(e.name)+'</span>')+'</td><td>'+(a.kOk?'<span class="y">'+esc(e.cap)+'</span>':(a.k.trim()?'<span class="x">'+esc(a.k)+'</span><br>':'<span class="x">(empty)</span><br>')+'<span class="y">'+esc(e.cap)+'</span>')+'</td></tr>';});
+    h+='</table>';}
+  h+='<div class="note">Map: green = all correct, yellow = half correct, red = missed.</div>';
+  panel.innerHTML=h;
+  $('#again').onclick=()=>{test=null;status={};cur=null;renderTest();refreshMap();};
+  const r=$('#retry');if(r)r.onclick=()=>{subset=miss.slice();test=null;status={};setMode('practice');};
+}
+
+/* ---------- mode / events ---------- */
+function onPick(id){
+  if(mode==='learn'){selected=id;renderLearn();refreshMap();return;}
+  if(!inPool(id))return;
+  if(mode==='practice'){
+    if(status[id]==='ok')return;
+    cur=id;attempts=0;hintLvl=0;solvedNow=false;renderPractice();refreshMap();
+  }
+}
+function setMode(m){
+  mode=m;document.querySelectorAll('.tab').forEach(t=>t.setAttribute('aria-selected',t.dataset.mode===m));
+  cur=null;test=null;solvedNow=false;selected=null;
+  if(m==='learn'){status={};renderLearn();}
+  else if(m==='practice'){status={};pickNext();renderPractice();}
+  else{status={};renderTest();}
+  refreshMap();
+}
+document.querySelectorAll('.tab').forEach(t=>t.onclick=()=>{if(t.dataset.mode!==mode||t.dataset.mode==='practice')subset=(t.dataset.mode===mode)?subset:null;setMode(t.dataset.mode);});
+
+function buildFilters(){
+  const f=$('#filters');f.innerHTML='<span style="font-size:12.5px;color:var(--muted);font-weight:700">Regions:</span>';
+  GROUPS.forEach(([g,c])=>{const b=document.createElement('button');b.className='chip';b.setAttribute('aria-pressed',selGroups.has(g));b.innerHTML='<i style="background:'+c+'"></i>'+g;
+    b.onclick=()=>{if(selGroups.has(g)){if(selGroups.size>1)selGroups.delete(g);}else selGroups.add(g);subset=null;buildFilters();
+      if(mode==='learn'){refreshMap();}else if(mode==='practice'){status={};pickNext();renderPractice();refreshMap();}else{test=null;status={};cur=null;renderTest();refreshMap();}};f.appendChild(b);});
+  const sp=document.createElement('span');sp.className='sp';f.appendChild(sp);
+  const lb=document.createElement('label');lb.innerHTML='<input type="checkbox" id="cbTypo"'+(allowTypos?' checked':'')+'> Allow small typos';lb.querySelector('input').onchange=e=>{allowTypos=e.target.checked;};f.appendChild(lb);
+}
+buildFilters();fit();setMode('learn');
+// dev hook for automated checks
+window.__trainer={match,ENT,norm};
+</script>
+<script src="../../../js/zurueck.js"></script>
+</body>
+</html>

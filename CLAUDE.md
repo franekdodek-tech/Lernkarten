@@ -29,6 +29,8 @@ js/zurueck.js         blendet in Lerneinheiten eine "← Zurück"-Leiste ein
 data/struktur.js      zentrale Konfiguration (window.STRUKTUR)
 <schulart>/klasse-<n>/<fach>/<einheit>.html    Lerneinheiten
 lernkarten_*.html     nur Weiterleitungen für alte, bereits geteilte Links
+quellen/<thema>/      Quellen/Werkzeuge zur Pflege (nicht zur Laufzeit nötig), z. B.
+                      quellen/europakarte/ (Grenzdaten-Skript der Europakarte)
 ```
 
 Ebenen: Schulart (`grundschule`, `gymnasium`) -> Klasse -> Fach -> Lerneinheit.

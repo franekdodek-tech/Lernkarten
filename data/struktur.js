@@ -55,6 +55,9 @@ window.STRUKTUR = {
     "gym-5/erdkunde": [
       { titel: "Städte & Klima", datei: "gymnasium/klasse-5/erdkunde/staedte-klima.html", status: "fertig" }
     ],
+    "gym-6/erdkunde": [
+      { titel: "Europa – Länder und Hauptstädte", datei: "gymnasium/klasse-6/erdkunde/europa-karte.html", status: "fertig" }
+    ],
     "gym-5/biologie": [
       { titel: "Fische & Amphibien", datei: "gymnasium/klasse-5/biologie/fische-amphibien.html", status: "fertig" }
     ]
