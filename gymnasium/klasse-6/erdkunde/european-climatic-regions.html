@@ -1,0 +1,1017 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>European Climatic Regions – Erdkunde Klasse 6</title>
+<link rel="stylesheet" href="../../../css/style.css">
+<style>
+/* Nur lerneinheitsspezifische Regeln; Grundstil kommt aus css/style.css (Fachfarbe Erdkunde). */
+:root { --fach: #8b4513; --fach-hell: #fff3e8; --ok: #17703a; --ok-bg: #e5f5ea; --bad: #b3261e; --bad-bg: #fbe9e7; --line: #d8dee6; --blau: #1a6fa8; }
+body { background: #f5f0e8; }
+.u-wrap { max-width: 1120px; margin: 0 auto; padding: 8px 16px 88px; }
+.u-head { text-align: center; padding: 14px 0 6px; }
+.u-head h1 { font-size: 1.7rem; font-weight: 900; color: var(--fach); }
+.u-head p { color: var(--grau); font-weight: bold; font-size: 0.9rem; margin-top: 2px; }
+.u-toolbar { display: flex; justify-content: flex-end; margin: 4px 0; }
+
+/* Reiter */
+.u-tabs { display: flex; gap: 6px; overflow-x: auto; padding: 6px; background: #fff; border-radius: 50px; box-shadow: var(--schatten); margin: 8px 0 16px; -webkit-overflow-scrolling: touch; }
+.u-tab { flex: 1 0 auto; min-height: 48px; padding: 8px 14px; border: 0; border-radius: 40px; background: transparent; color: var(--grau); font-weight: bold; font-size: 0.88rem; font-family: inherit; cursor: pointer; white-space: nowrap; }
+.u-tab[aria-selected="true"] { background: var(--fach); color: #fff; }
+.u-tab:focus-visible, .btn:focus-visible, .chip:focus-visible, .opt:focus-visible, select:focus-visible, input:focus-visible, textarea:focus-visible, summary:focus-visible { outline: 3px solid var(--blau); outline-offset: 2px; }
+.panel[hidden] { display: none; }
+
+/* Allgemeine Bausteine */
+.card { background: #fff; border-radius: 14px; box-shadow: var(--schatten); padding: 16px; margin-bottom: 14px; }
+.card h2 { font-size: 1.1rem; color: var(--fach); margin-bottom: 8px; }
+.card h3 { font-size: 1rem; margin: 10px 0 4px; }
+.muted { color: var(--grau); font-size: 0.85rem; }
+.btn { min-height: 44px; padding: 8px 18px; border: 2px solid var(--fach); border-radius: 50px; background: #fff; color: var(--fach); font-weight: bold; font-size: 0.9rem; font-family: inherit; cursor: pointer; }
+.btn.primary { background: var(--fach); color: #fff; }
+.btn[disabled] { opacity: 0.45; cursor: not-allowed; }
+.row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 8px 0; }
+.chip { min-height: 44px; padding: 8px 14px; border: 2px solid var(--line); border-radius: 50px; background: #fff; color: var(--text); font-weight: bold; font-size: 0.85rem; font-family: inherit; cursor: pointer; }
+.chip[aria-pressed="true"], .chip.on { background: var(--fach-hell); border-color: var(--fach); color: var(--fach); }
+.sw { display: inline-block; width: 16px; height: 16px; border-radius: 4px; border: 1px solid rgba(0,0,0,.35); vertical-align: -3px; margin-right: 6px; }
+.badge { display: inline-block; padding: 2px 10px; border-radius: 20px; font-size: 0.75rem; font-weight: bold; background: var(--fach-hell); color: var(--fach); border: 1px solid var(--fach); }
+.badge.anwenden { background: #e8f4fd; color: #1a6fa8; border-color: #1a6fa8; }
+.badge.beschreiben { background: #f5eef8; color: #6c3483; border-color: #6c3483; }
+.fb { margin: 10px 0; padding: 10px 12px; border-radius: 10px; font-weight: bold; }
+.fb.ok { background: var(--ok-bg); color: var(--ok); }
+.fb.bad { background: var(--bad-bg); color: var(--bad); }
+.fb.info { background: #eef3f8; color: #2b3a4a; }
+.bar { height: 8px; background: #e3e8ee; border-radius: 6px; overflow: hidden; margin: 6px 0 10px; }
+.bar > i { display: block; height: 100%; background: var(--fach); }
+.ico { width: 56px; height: 56px; flex: none; color: var(--fach); }
+.ico svg { width: 100%; height: 100%; fill: none; stroke: currentColor; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+.storage-note { font-size: 0.8rem; color: var(--bad); margin: 4px 0; }
+
+/* Karte */
+.map-layout { display: grid; grid-template-columns: 1fr; gap: 14px; }
+@media (min-width: 900px) { .map-layout { grid-template-columns: minmax(0, 1.5fr) minmax(300px, 1fr); align-items: start; } }
+.u-map { width: 100%; height: auto; display: block; background: #cfe6f4; border: 1px solid #b7c9d6; border-radius: 12px; touch-action: manipulation; }
+.u-map .land { fill: #ebe7de; }
+.u-map .borders { fill: none; stroke: #7b7b7b; stroke-width: 0.7px; vector-effect: non-scaling-stroke; pointer-events: none; }
+.u-map .region { cursor: pointer; opacity: 0.94; stroke-width: 1px; vector-effect: non-scaling-stroke; }
+.u-map .region:hover { filter: brightness(0.94); }
+.u-map .region:focus-visible { outline: none; stroke: #000; stroke-width: 3px; }
+.u-map .outline { fill: none; stroke-width: 4px; vector-effect: non-scaling-stroke; pointer-events: none; display: none; }
+.u-map .outline.sel { display: block; stroke: #1a1a2e; }
+.u-map .outline.ok { display: block; stroke: #17703a; stroke-width: 6px; }
+.u-map .outline.bad { display: block; stroke: #b3261e; stroke-dasharray: 10 6; }
+.u-map .rlabel, .u-map .clabel, .u-map .stext { font-weight: 700; paint-order: stroke; stroke: #fff; stroke-width: 4px; stroke-linejoin: round; fill: #1a1a2e; pointer-events: none; font-family: inherit; }
+.u-map .rlabel { fill: #3b2a1a; text-anchor: middle; }
+.u-map.no-labels .rlabel, .u-map.no-labels .clabel { display: none; }
+.u-map .city .hit { fill: transparent; cursor: pointer; }
+.u-map .city .dot { fill: #1a1a2e; stroke: #fff; stroke-width: 2px; vector-effect: non-scaling-stroke; pointer-events: none; }
+.u-map .city:focus { outline: none; }
+.u-map .city:focus-visible .hit { stroke: #000; stroke-width: 3px; vector-effect: non-scaling-stroke; }
+.u-map .city.sel .dot { fill: #c0392b; }
+.u-map .city.ok .dot { fill: #17703a; }
+.u-map .city.bad .dot { fill: #b3261e; }
+.u-map .sline { stroke: #1a1a2e; stroke-width: 4px; vector-effect: non-scaling-stroke; }
+.map-note { font-size: 0.8rem; color: var(--grau); margin-top: 6px; }
+.legend { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.legend .chip { min-height: 44px; font-size: 0.8rem; }
+.legend[hidden] { display: none; }
+.info-head { display: flex; gap: 12px; align-items: center; }
+.info-head h2 { margin: 0; }
+dl.facts { display: grid; grid-template-columns: auto 1fr; gap: 6px 14px; margin: 8px 0; }
+dl.facts dt { font-weight: bold; color: var(--grau); font-size: 0.85rem; }
+dl.facts dd { margin: 0; }
+
+/* Karteikarten / Zuordnung */
+.flash { display: block; width: 100%; min-height: 190px; padding: 22px; border: 3px solid var(--fach); border-radius: 14px; background: #fff; color: var(--text); font: inherit; font-family: inherit; text-align: center; cursor: pointer; }
+.flash .big { display: block; font-size: 1.5rem; font-weight: 900; color: var(--fach); }
+.flash .hint { display: block; margin-top: 10px; font-size: 0.8rem; color: var(--grau); }
+.flash.back { background: var(--fach-hell); }
+.flash .de { display: block; margin-top: 12px; padding-top: 10px; border-top: 1px dashed var(--fach); color: #4a3a2a; font-size: 0.9rem; }
+.match { display: grid; grid-template-columns: 1fr; gap: 10px; }
+@media (min-width: 700px) { .match { grid-template-columns: 1fr 1.6fr; } }
+.opt { display: block; width: 100%; min-height: 44px; padding: 10px 14px; margin: 6px 0; border: 2px solid var(--line); border-radius: 12px; background: #fff; color: var(--text); font: inherit; font-family: inherit; text-align: left; cursor: pointer; }
+.opt[aria-pressed="true"] { border-color: var(--fach); background: var(--fach-hell); }
+.opt.ok { border-color: var(--ok); background: var(--ok-bg); }
+.opt.bad { border-color: var(--bad); background: var(--bad-bg); }
+.opt.ok::after { content: "  ✓"; font-weight: 900; color: var(--ok); }
+.opt.bad::after { content: "  ✗"; font-weight: 900; color: var(--bad); }
+
+/* Texte, Luecken, Reihenfolge */
+.region-card { display: flex; gap: 12px; align-items: flex-start; }
+.region-card .sw-bar { width: 10px; align-self: stretch; border-radius: 6px; flex: none; }
+.gaps select, .gaps input { min-height: 44px; font: inherit; font-family: inherit; padding: 4px 8px; border: 2px solid var(--line); border-radius: 10px; margin: 2px 4px; background: #fff; max-width: 100%; }
+.gaps input { width: 9em; }
+.gaps .gap-ok { border-color: var(--ok); background: var(--ok-bg); }
+.gaps .gap-bad { border-color: var(--bad); background: var(--bad-bg); }
+.gaps .gap-mark { font-weight: 900; }
+.gaps p { line-height: 2.4; }
+.order-list { margin: 6px 0 6px 24px; }
+.order-list li { margin: 4px 0; }
+
+/* Tabellen */
+.tbl-wrap { overflow-x: auto; }
+table.tbl { width: 100%; border-collapse: collapse; font-size: 0.88rem; min-width: 640px; }
+table.tbl th, table.tbl td { border: 1px solid var(--line); padding: 8px 10px; text-align: left; vertical-align: top; }
+table.tbl th { background: var(--fach-hell); color: var(--fach); }
+table.tbl td.gap { background: #e9ebee; color: #6b7280; font-style: italic; }
+@media (max-width: 640px) {
+  table.tbl { min-width: 0; }
+  table.tbl thead { display: none; }
+  table.tbl, table.tbl tbody, table.tbl tr, table.tbl td { display: block; width: 100%; }
+  table.tbl tr { margin-bottom: 12px; border: 2px solid var(--line); border-radius: 10px; overflow: hidden; }
+  table.tbl td { border: 0; border-bottom: 1px solid var(--line); }
+  table.tbl td::before { content: attr(data-label); display: block; font-size: 0.72rem; font-weight: bold; color: var(--grau); text-transform: uppercase; }
+}
+
+/* Describing */
+.slot { min-height: 44px; min-width: 56px; margin: 2px; padding: 4px 12px; border: 2px dashed var(--fach); border-radius: 10px; background: #fff; font-weight: bold; font-size: 0.95rem; font-family: inherit; cursor: pointer; color: var(--fach); }
+.slot.filled { border-style: solid; background: var(--fach-hell); }
+.slot.active { outline: 3px solid var(--blau); outline-offset: 1px; }
+.seg { display: inline-flex; margin: 2px; border: 2px solid var(--fach); border-radius: 10px; overflow: hidden; vertical-align: middle; }
+.seg button { min-height: 40px; min-width: 44px; padding: 4px 10px; border: 0; background: #fff; color: var(--fach); font-weight: bold; font-size: 0.9rem; font-family: inherit; cursor: pointer; }
+.seg button[aria-pressed="true"] { background: var(--fach); color: #fff; }
+.sentence { line-height: 2.6; font-size: 1.05rem; }
+.bank { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0; }
+textarea.answer { width: 100%; min-height: 130px; padding: 10px; border: 2px solid var(--line); border-radius: 10px; font: inherit; font-family: inherit; }
+details.reveal { margin: 10px 0; border: 2px solid var(--line); border-radius: 10px; padding: 6px 12px; background: #fcfcfd; }
+details.reveal summary { min-height: 44px; display: flex; align-items: center; font-weight: bold; cursor: pointer; color: var(--fach); }
+.check { display: flex; gap: 10px; align-items: flex-start; min-height: 44px; padding: 6px 0; }
+.check input { width: 22px; height: 22px; flex: none; margin-top: 2px; }
+
+/* Training */
+.q-text { font-size: 1.1rem; font-weight: bold; margin: 8px 0 10px; }
+.res-item { border: 2px solid var(--line); border-radius: 10px; padding: 10px 12px; margin: 8px 0; }
+.res-item.ok { border-color: var(--ok); }
+.res-item.bad { border-color: var(--bad); }
+.res-item .vals { color: var(--grau); font-size: 0.85rem; }
+.score-big { font-size: 1.8rem; font-weight: 900; color: var(--fach); }
+.weak li { margin: 4px 0; }
+
+/* Druck */
+#print-area { display: none; }
+@media print {
+  @page { size: A4; margin: 15mm; }
+  html { font-size: 100%; }
+  body { background: #fff; color: #000; }
+  body > *:not(.u-wrap), .no-print, .u-tabs, .panel, .u-head, .u-toolbar, a[style*="fixed"] { display: none !important; }
+  .u-wrap { padding: 0; max-width: none; }
+  #print-area { display: block !important; font-size: 10.5pt; line-height: 1.35; }
+  #print-area h1 { font-size: 16pt; color: #000; margin: 0 0 4pt; }
+  #print-area h2 { font-size: 12.5pt; margin: 14pt 0 5pt; color: #000; border-bottom: 1px solid #000; }
+  #print-area table { width: 100%; border-collapse: collapse; margin: 4pt 0; page-break-inside: avoid; }
+  #print-area th, #print-area td { border: 1px solid #444; padding: 3pt 5pt; text-align: left; vertical-align: top; font-size: 9.5pt; }
+  #print-area th { background: #eee; }
+  #print-area td.gap { background: #eee; font-style: italic; }
+  #print-area section { page-break-inside: avoid; margin-bottom: 8pt; }
+  #print-area .pcheck li { list-style: none; }
+  #print-area .pcheck li::before { content: "☐ "; }
+}
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+</head>
+<body class="unit">
+<main class="u-wrap">
+  <header class="u-head">
+    <h1>European Climatic Regions</h1>
+    <p>Erdkunde Klasse 6 · bilingual · Lernhilfe zur Vorbereitung, kein Ersatz für das Schulbuch</p>
+  </header>
+  <div class="u-toolbar no-print"><button class="btn" id="btnPrint" type="button">Drucken / PDF</button></div>
+  <noscript><p class="fb bad">Bitte JavaScript aktivieren, damit diese Lerneinheit funktioniert.</p></noscript>
+  <div class="storage-note" id="storageNote" hidden>Hinweis: In diesem Browser kann der Lernstand nicht gespeichert werden. Die Übungen funktionieren trotzdem.</div>
+
+  <div class="u-tabs no-print" role="tablist" aria-label="Bereiche" id="tabs"></div>
+  <section class="panel" id="p-karte" role="tabpanel" hidden></section>
+  <section class="panel" id="p-terms" role="tabpanel" hidden></section>
+  <section class="panel" id="p-texte" role="tabpanel" hidden></section>
+  <section class="panel" id="p-describing" role="tabpanel" hidden></section>
+  <section class="panel" id="p-training" role="tabpanel" hidden></section>
+  <div id="print-area" aria-hidden="true"></div>
+</main>
+
+<script src="../../../js/europe-map.js"></script>
+<script src="european-climatic-regions-daten.js"></script>
+<script>
+(function () {
+  "use strict";
+  var D = window.CLIMATE, M = window.EUROPE_MAP;
+  var NS = "http://www.w3.org/2000/svg";
+
+  /* ------------------------------------------------------------- Helfer */
+  function add(e, c) {
+    if (c === null || c === undefined || c === false) { return; }
+    if (Array.isArray(c)) { c.forEach(function (x) { add(e, x); }); }
+    else { e.appendChild(typeof c === "object" ? c : document.createTextNode(String(c))); }
+  }
+  function h(tag, attrs) {
+    var e = document.createElement(tag);
+    if (attrs) { Object.keys(attrs).forEach(function (k) {
+      var v = attrs[k]; if (v === null || v === undefined || v === false) { return; }
+      if (k === "class") { e.className = v; }
+      else if (k === "text") { e.textContent = v; }
+      else if (k === "html") { e.innerHTML = v; }          // nur fuer eigene, feste Symbol-SVGs
+      else if (k.slice(0, 2) === "on") { e.addEventListener(k.slice(2), v); }
+      else { e.setAttribute(k, v === true ? "" : v); }
+    }); }
+    for (var i = 2; i < arguments.length; i++) { add(e, arguments[i]); }
+    return e;
+  }
+  function sv(tag, attrs) {
+    var e = document.createElementNS(NS, tag);
+    if (attrs) { Object.keys(attrs).forEach(function (k) { if (attrs[k] !== null && attrs[k] !== undefined) { e.setAttribute(k, attrs[k]); } }); }
+    for (var i = 2; i < arguments.length; i++) { add(e, arguments[i]); }
+    return e;
+  }
+  function clear(e) { while (e.firstChild) { e.removeChild(e.firstChild); } return e; }
+  function shuffle(a) { a = a.slice(); for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
+  function clamp(v, lo, hi) { return Math.max(lo, Math.min(hi, v)); }
+  function byId(list, id) { for (var i = 0; i < list.length; i++) { if (list[i].id === id) { return list[i]; } } return null; }
+  function city(id) { return byId(D.cities, id); }
+  function region(id) { return byId(D.regions, id); }
+  function deT(n) { return n.toFixed(1).replace(".", ",") + " °C"; }
+  function deP(n) { return n.toLocaleString("de-DE") + " mm"; }
+  function icon(id) { return h("span", { class: "ico", "aria-hidden": "true", html: '<svg viewBox="0 0 64 64">' + D.icons[id] + "</svg>" }); }
+  function levelBadge(l) { return h("span", { class: "badge " + l }, l === "wissen" ? "Wissen" : l === "anwenden" ? "Anwenden" : "Beschreiben"); }
+
+  /* ------------------------------------------------------- Lernstand lokal */
+  var KEY = "lernkarten.gym6.erdkunde.climate.v1";
+  var store = { stats: {}, find: { best: 0, last: 0, rounds: 0 }, last: null };
+  var storeOK = true;
+  function loadStore() {
+    try {
+      localStorage.setItem(KEY + ".t", "1"); localStorage.removeItem(KEY + ".t");
+      var t = localStorage.getItem(KEY);
+      if (t) { var o = JSON.parse(t); if (o && o.stats) { store = o; if (!store.find) { store.find = { best: 0, last: 0, rounds: 0 }; } } }
+    } catch (e) { storeOK = false; }
+    if (!storeOK) { document.getElementById("storageNote").hidden = false; }
+  }
+  function saveStore() {
+    store.last = new Date().toISOString().slice(0, 10);
+    try { localStorage.setItem(KEY, JSON.stringify(store)); } catch (e) { storeOK = false; document.getElementById("storageNote").hidden = false; }
+  }
+  function record(tags, ok) {
+    (tags || []).forEach(function (t) { var s = store.stats[t] || (store.stats[t] = { ok: 0, bad: 0 }); if (ok) { s.ok++; } else { s.bad++; } });
+    saveStore();
+  }
+  function tagLabel(t) {
+    var p = t.split(":");
+    if (p[0] === "region") { var r = region(p[1]); return r ? r.name : t; }
+    if (p[0] === "term") { var tm = byId(D.terms, p[1]); return tm ? tm.term : t; }
+    var sk = { compare: "Comparing values (tables)", map: "Reading the map", direction: "How the climate changes in Europe" };
+    return sk[p[1]] || t;
+  }
+
+  /* ------------------------------------------------------------- Karte */
+  var uid = 0;
+  function createMap(host, opts) {
+    opts = opts || {};
+    var id = ++uid, W = M.width, H = M.height;
+    function P(lon, lat) { var p = M.project(lon, lat); return [Math.round(p[0] * 10) / 10, Math.round(p[1] * 10) / 10]; }
+    var allD = M.countries.map(function (c) { return c.d; }).join("");
+    var svg = sv("svg", { viewBox: "0 0 " + W + " " + H, "class": "u-map", role: "group",
+      "aria-label": "Schematic map of Europe with six climate regions and six cities" });
+    var defs = sv("defs", null, sv("clipPath", { id: "landclip" + id }, sv("path", { d: allD })));
+    svg.appendChild(defs);
+    svg.appendChild(sv("path", { d: allD, "class": "land" }));
+    var rg = sv("g", { "clip-path": "url(#landclip" + id + ")" });
+    var regionPaths = {}, regionD = {};
+    D.regions.forEach(function (r) {
+      var d = r.rings.map(function (ring) { return "M" + ring.map(function (p) { return P(p[0], p[1]).join(" "); }).join("L") + "Z"; }).join("");
+      regionD[r.id] = d;
+      var p = sv("path", { d: d, "class": "region", fill: r.color, stroke: r.color, tabindex: 0, role: "button", "aria-label": r.name, "data-id": r.id });
+      p.addEventListener("click", function () { pick("region", r.id); });
+      p.addEventListener("keydown", function (ev) { if (ev.key === "Enter" || ev.key === " ") { ev.preventDefault(); pick("region", r.id); } });
+      regionPaths[r.id] = p; rg.appendChild(p);
+    });
+    var outlines = [sv("path", { "class": "outline" }), sv("path", { "class": "outline" })];
+    outlines.forEach(function (o) { rg.appendChild(o); });
+    svg.appendChild(rg);
+    svg.appendChild(sv("path", { d: allD, "class": "borders" }));
+    var rlabels = [];
+    D.regions.forEach(function (r) { var p = P(r.label[0], r.label[1]); var t = sv("text", { x: p[0], y: p[1], "class": "rlabel" }, r.short); rlabels.push(t); svg.appendChild(t); });
+    var SIDE = { tromso: -1, dublin: -1, helsinki: 1, rome: 1, berlin: 1, moscow: -1 };
+    var cityEls = {}, dots = [], hits = [], clabels = [];
+    D.cities.forEach(function (c) {
+      var p = P(c.lon, c.lat);
+      var g = sv("g", { "class": "city", tabindex: 0, role: "button", "aria-label": c.name + ", " + c.country, "data-id": c.id });
+      var hit = sv("circle", { cx: p[0], cy: p[1], r: 90, "class": "hit" });
+      var dot = sv("circle", { cx: p[0], cy: p[1], r: 18, "class": "dot" });
+      var lab = sv("text", { x: p[0], y: p[1], "class": "clabel" }, c.name);
+      g.appendChild(hit); g.appendChild(dot); g.appendChild(lab);
+      g.addEventListener("click", function () { pick("city", c.id); });
+      g.addEventListener("keydown", function (ev) { if (ev.key === "Enter" || ev.key === " ") { ev.preventDefault(); pick("city", c.id); } });
+      cityEls[c.id] = { g: g, p: p, side: SIDE[c.id] || 1, lab: lab }; dots.push(dot); hits.push(hit); clabels.push(lab); svg.appendChild(g);
+    });
+    // Massstab (ca. 500 km bei 52 Grad N) und Hinweis "schematisch"
+    var a = P(15, 50), b = P(15, 50 + 500 / 111.195), L = Math.round(Math.hypot(b[0] - a[0], b[1] - a[1]));
+    var sg = sv("g", null);
+    var sx = 60, sy = H - 70;
+    sg.appendChild(sv("line", { x1: sx, y1: sy, x2: sx + L, y2: sy, "class": "sline" }));
+    sg.appendChild(sv("line", { x1: sx, y1: sy - 14, x2: sx, y2: sy + 14, "class": "sline" }));
+    sg.appendChild(sv("line", { x1: sx + L, y1: sy - 14, x2: sx + L, y2: sy + 14, "class": "sline" }));
+    var stext = sv("text", { x: sx, y: sy - 24, "class": "stext" }, "500 km");
+    var stext2 = sv("text", { x: W - 40, y: H - 40, "class": "stext", "text-anchor": "end" }, "schematic map");
+    sg.appendChild(stext); sg.appendChild(stext2); svg.appendChild(sg);
+    host.appendChild(svg);
+
+    function fit() {
+      var w = svg.getBoundingClientRect().width; if (!w) { return; }
+      var k = w / W, fs = clamp(13.5 / k, 30, 74), dr = clamp(6 / k, 12, 30), hr = clamp(24 / k, 60, 130);
+      rlabels.forEach(function (t) { t.setAttribute("font-size", fs); });
+      clabels.forEach(function (t) { t.setAttribute("font-size", fs); });
+      stext.setAttribute("font-size", fs); stext2.setAttribute("font-size", fs * 0.85);
+      dots.forEach(function (d) { d.setAttribute("r", dr); });
+      hits.forEach(function (d) { d.setAttribute("r", hr); });
+      Object.keys(cityEls).forEach(function (k2) {
+        var e = cityEls[k2], off = dr + 8;
+        e.lab.setAttribute("x", e.p[0] + e.side * off); e.lab.setAttribute("y", e.p[1] + fs * 0.35);
+        e.lab.setAttribute("text-anchor", e.side > 0 ? "start" : "end");
+      });
+    }
+    if (window.ResizeObserver) { new ResizeObserver(fit).observe(svg); } else { window.addEventListener("resize", fit); }
+    fit();
+
+    var api = {
+      svg: svg,
+      setLabels: function (on) { svg.classList.toggle("no-labels", !on); },
+      clearMarks: function () {
+        outlines.forEach(function (o) { o.setAttribute("class", "outline"); o.removeAttribute("d"); });
+        Object.keys(cityEls).forEach(function (k2) { cityEls[k2].g.setAttribute("class", "city"); });
+      },
+      markRegion: function (rid, cls, slot) { var o = outlines[slot || 0]; o.setAttribute("d", regionD[rid]); o.setAttribute("class", "outline " + cls); },
+      markCity: function (cid, cls) { cityEls[cid].g.setAttribute("class", "city " + cls); }
+    };
+    function pick(kind, pid) { if (opts.onPick) { opts.onPick({ kind: kind, id: pid }); } }
+    api.fit = fit;
+    return api;
+  }
+
+  function regionCard(r, withCity) {
+    var c = city(r.city);
+    var kids = [
+      h("div", { class: "info-head" }, icon(r.id), h("div", null, h("h2", { text: r.name }), h("span", { class: "muted" }, "Region color: " + r.short))),
+      h("p", { text: r.sentences.join(" ") })
+    ];
+    if (withCity) { kids.push(h("p", { class: "muted" }, "Example city: " + c.name + " (" + c.country + ")")); }
+    return h("div", { class: "card" }, kids);
+  }
+  function cityCard(c) {
+    return h("div", { class: "card" },
+      h("h2", null, c.name + " (" + c.country + ")"),
+      h("dl", { class: "facts" },
+        h("dt", null, "Lage"), h("dd", null, c.coords),
+        h("dt", null, "Höhe"), h("dd", null, c.height + " m"),
+        h("dt", null, "Jahrestemperatur (T)"), h("dd", null, deT(c.temp)),
+        h("dt", null, "Jahresniederschlag (P)"), h("dd", null, deP(c.prec)),
+        h("dt", null, "Region"), h("dd", null, region(c.region).name)),
+      h("p", { class: "muted" }, "Werte aus dem Klimadiagramm im Schulbuch: T = Jahresmittel, P = Jahressumme."));
+  }
+
+  function buildKarte(root) {
+    var mode = "learn";
+    var modeRow = h("div", { class: "row no-print" });
+    var layout = h("div", { class: "map-layout" });
+    var mapCol = h("div", null), side = h("div", null);
+    var mapHost = h("div", null);
+    var legend = h("div", { class: "legend", role: "group", "aria-label": "Regions" });
+    mapCol.appendChild(mapHost);
+    mapCol.appendChild(h("p", { class: "map-note" }, "Schematische Karte: Die Klimaregionen sind bewusst vereinfacht und keine genauen Grenzen. Karte: Natural Earth (gemeinfrei). Grau = nicht zu den sechs Regionen gehörend."));
+    mapCol.appendChild(legend);
+    layout.appendChild(mapCol); layout.appendChild(side);
+    var map = createMap(mapHost, { onPick: onPick });
+    var find = null;
+
+    var bLearn = h("button", { class: "chip", type: "button", onclick: function () { setMode("learn"); } }, "Entdecken");
+    var bFind = h("button", { class: "chip", type: "button", onclick: function () { setMode("find"); } }, "Find it (Übung)");
+    modeRow.appendChild(bLearn); modeRow.appendChild(bFind);
+    root.appendChild(modeRow); root.appendChild(layout);
+
+    D.regions.forEach(function (r) {
+      legend.appendChild(h("button", { class: "chip", type: "button", onclick: function () { onPick({ kind: "region", id: r.id }); } },
+        h("span", { class: "sw", style: "background:" + r.color }), r.name));
+    });
+
+    function setMode(m) {
+      mode = m;
+      bLearn.setAttribute("aria-pressed", m === "learn"); bFind.setAttribute("aria-pressed", m === "find");
+      map.clearMarks();
+      if (m === "learn") { map.setLabels(true); legend.hidden = false; showHint(); }
+      else { map.setLabels(false); legend.hidden = true; startFind(); }
+    }
+    function showHint() {
+      clear(side);
+      side.appendChild(h("div", { class: "card" }, h("h2", null, "Tap a region or a city"),
+        h("p", null, "Tippe auf eine Klimaregion oder auf eine Stadt, um Infos zu sehen. Du kannst auch die Farb-Schaltflächen unter der Karte benutzen."),
+        h("p", { class: "muted" }, "Die Karte hat sechs Klimaregionen und sechs Städte.")));
+    }
+    function onPick(p) {
+      if (mode === "learn") {
+        map.clearMarks(); clear(side);
+        var r = p.kind === "region" ? region(p.id) : region(city(p.id).region);
+        map.markRegion(r.id, "sel");
+        if (p.kind === "city") { map.markCity(p.id, "sel"); side.appendChild(cityCard(city(p.id))); }
+        side.appendChild(regionCard(r, p.kind === "region"));
+        if (p.kind === "region") { side.appendChild(cityCard(city(r.city))); map.markCity(r.city, "sel"); }
+      } else { answerFind(p); }
+    }
+
+    /* --- Find it */
+    function startFind() {
+      var targets = [];
+      D.regions.forEach(function (r) { targets.push({ kind: "region", id: r.id }); });
+      D.cities.forEach(function (c) { targets.push({ kind: "city", id: c.id }); });
+      find = { q: shuffle(targets), i: 0, score: 0, done: false, answered: false };
+      renderFind();
+    }
+    function renderFind() {
+      clear(side); map.clearMarks();
+      if (find.done) {
+        var best = store.find.best;
+        side.appendChild(h("div", { class: "card" }, h("h2", null, "Find it – Ergebnis"),
+          h("p", { class: "score-big" }, find.score + " / " + find.q.length),
+          h("p", { class: "muted" }, "Bester Wert auf diesem Gerät: " + best + " / " + find.q.length),
+          h("button", { class: "btn primary", type: "button", onclick: startFind }, "Nochmal")));
+        return;
+      }
+      var t = find.q[find.i];
+      var name = t.kind === "region" ? region(t.id).name : city(t.id).name;
+      side.appendChild(h("div", { class: "card", id: "findcard" },
+        h("div", { class: "muted" }, "Frage " + (find.i + 1) + " / " + find.q.length + " · Punkte: " + find.score),
+        h("div", { class: "bar" }, h("i", { style: "width:" + (100 * find.i / find.q.length) + "%" })),
+        h("p", { class: "q-text" }, t.kind === "region" ? "Tap the region: " + name : "Tap the city: " + name),
+        h("p", { class: "muted" }, "Tippe auf die Karte. Namen sind ausgeblendet."),
+        h("div", { id: "findfb" })));
+    }
+    function answerFind(p) {
+      if (!find || find.done || find.answered) { return; }
+      var t = find.q[find.i], ok, pickedRegion = p.kind === "region" ? p.id : city(p.id).region;
+      if (t.kind === "region") { ok = pickedRegion === t.id; } else { ok = p.kind === "city" && p.id === t.id; }
+      find.answered = true;
+      if (ok) { find.score++; }
+      map.clearMarks();
+      if (t.kind === "region") {
+        map.markRegion(t.id, "ok", 0);
+        if (!ok) { map.markRegion(pickedRegion, "bad", 1); }
+      } else {
+        map.markCity(t.id, "ok");
+        if (!ok) { if (p.kind === "city") { map.markCity(p.id, "bad"); } else { map.markRegion(pickedRegion, "bad", 1); } }
+      }
+      var tags = ["skill:map", "region:" + (t.kind === "region" ? t.id : city(t.id).region)];
+      record(tags, ok);
+      var fb = document.getElementById("findfb"); clear(fb);
+      var shown = t.kind === "region" ? region(t.id).name : city(t.id).name;
+      fb.appendChild(h("div", { class: "fb " + (ok ? "ok" : "bad") }, ok ? "✓ Richtig! " + shown : "✗ Leider falsch. Richtig ist: " + shown + " (grün markiert)."));
+      var last = find.i === find.q.length - 1;
+      fb.appendChild(h("button", { class: "btn primary", type: "button", onclick: function () {
+        find.i++; find.answered = false;
+        if (find.i >= find.q.length) { find.done = true; store.find.last = find.score; store.find.rounds++; if (find.score > store.find.best) { store.find.best = find.score; } saveStore(); }
+        renderFind();
+      } }, last ? "Ergebnis" : "Weiter"));
+    }
+    setMode("learn");
+  }
+
+  /* --------------------------------------------------------- Key Terms */
+  function buildTerms(root) {
+    var deck = D.terms.slice(), i = 0, flipped = false, showDe = false;
+    var cardHost = h("div", null), cnt = h("div", { class: "muted" });
+    function render() {
+      var t = deck[i]; clear(cardHost);
+      var kids;
+      if (!flipped) { kids = [h("span", { class: "big" }, t.term), h("span", { class: "hint" }, "Tippen zum Umdrehen")]; }
+      else {
+        kids = [h("span", { class: "big" }, t.term), h("span", null, t.def)];
+        if (showDe) { kids.push(h("span", { class: "de" }, t.de)); }
+      }
+      cardHost.appendChild(h("button", { class: "flash" + (flipped ? " back" : ""), type: "button", "aria-live": "polite",
+        onclick: function () { flipped = !flipped; render(); } }, kids));
+      cnt.textContent = (i + 1) + " / " + deck.length;
+    }
+    var deBox = h("input", { type: "checkbox", id: "deHelp", onchange: function (e) { showDe = e.target.checked; render(); } });
+    root.appendChild(h("div", { class: "card" },
+      h("h2", null, "Key terms – Karteikarten"),
+      h("p", { class: "muted" }, "Die fünf Begriffe stehen so im Buch. Die Erklärungen sind in einfachem Englisch."),
+      h("label", { class: "check" }, deBox, h("span", null, "Deutsche Hilfe anzeigen")),
+      cnt, cardHost,
+      h("div", { class: "row" },
+        h("button", { class: "btn", type: "button", onclick: function () { i = (i - 1 + deck.length) % deck.length; flipped = false; render(); } }, "← Zurück"),
+        h("button", { class: "btn", type: "button", onclick: function () { deck = shuffle(D.terms); i = 0; flipped = false; render(); } }, "Mischen"),
+        h("button", { class: "btn primary", type: "button", onclick: function () { i = (i + 1) % deck.length; flipped = false; render(); } }, "Weiter →"))));
+    render();
+
+    var quiz = h("div", { class: "card" });
+    root.appendChild(quiz);
+    function matchGame() {
+      clear(quiz);
+      var sel = null, matched = {}, errors = 0, defs = shuffle(D.terms), btnT = {}, btnD = {};
+      var msg = h("div", { "aria-live": "polite" });
+      var colT = h("div", null), colD = h("div", null);
+      D.terms.forEach(function (t) {
+        btnT[t.id] = h("button", { class: "opt", type: "button", "aria-pressed": "false", onclick: function () {
+          if (matched[t.id]) { return; } sel = t.id;
+          D.terms.forEach(function (x) { btnT[x.id].setAttribute("aria-pressed", x.id === sel ? "true" : "false"); });
+        } }, t.term);
+        colT.appendChild(btnT[t.id]);
+      });
+      defs.forEach(function (t) {
+        btnD[t.id] = h("button", { class: "opt", type: "button", onclick: function () {
+          if (matched[t.id]) { return; }
+          clear(msg);
+          if (!sel) { msg.appendChild(h("div", { class: "fb info" }, "Wähle zuerst links einen Begriff.")); return; }
+          if (sel === t.id) {
+            matched[t.id] = true; btnT[t.id].className = "opt ok"; btnD[t.id].className = "opt ok"; btnT[t.id].setAttribute("aria-pressed", "false"); record(["term:" + t.id], true);
+            sel = null;
+            if (Object.keys(matched).length === D.terms.length) {
+              msg.appendChild(h("div", { class: "fb ok" }, errors === 0 ? "✓ Alles richtig, ohne Fehler!" : "✓ Fertig. Fehlversuche: " + errors));
+            }
+          } else {
+            errors++; record(["term:" + sel], false);
+            var selId = sel, wrongD = btnD[t.id];
+            wrongD.classList.add("bad"); btnT[selId].classList.add("bad");
+            setTimeout(function () { wrongD.classList.remove("bad"); if (!matched[selId]) { btnT[selId].classList.remove("bad"); } }, 900);
+            msg.appendChild(h("div", { class: "fb bad" }, "✗ Das passt nicht. Versuche es noch einmal."));
+          }
+        } }, t.def);
+        colD.appendChild(btnD[t.id]);
+      });
+      quiz.appendChild(h("h2", null, "Key terms – Zuordnung"));
+      quiz.appendChild(h("p", { class: "muted" }, "Tippe erst einen Begriff, dann die passende Erklärung."));
+      quiz.appendChild(h("div", { class: "match" }, colT, colD));
+      quiz.appendChild(msg);
+      quiz.appendChild(h("div", { class: "row" }, h("button", { class: "btn", type: "button", onclick: matchGame }, "Neu starten")));
+    }
+    matchGame();
+  }
+
+  /* ----------------------------------------------- Texte lernen / abfragen */
+  function buildTexte(root) {
+    var mode = "read", cur = 0;
+    var modes = [["read", "Lesen"], ["gaps", "Lückentext"], ["order", "Reihenfolge"], ["tf", "Richtig / falsch"], ["table", "Tabelle (Task 1)"]];
+    var modeRow = h("div", { class: "row no-print", role: "group", "aria-label": "Übungsart" });
+    var regRow = h("div", { class: "row no-print", role: "group", "aria-label": "Region" });
+    var body = h("div", null);
+    root.appendChild(modeRow); root.appendChild(regRow); root.appendChild(body);
+    function setMode(m) { mode = m; render(); }
+    function setReg(i) { cur = i; render(); }
+    function render() {
+      clear(modeRow); clear(regRow); clear(body);
+      modes.forEach(function (m) { modeRow.appendChild(h("button", { class: "chip", type: "button", "aria-pressed": String(mode === m[0]), onclick: function () { setMode(m[0]); } }, m[1])); });
+      if (mode === "gaps" || mode === "order" || mode === "tf") {
+        D.regions.forEach(function (r, i) {
+          regRow.appendChild(h("button", { class: "chip", type: "button", "aria-pressed": String(cur === i), onclick: function () { setReg(i); } },
+            h("span", { class: "sw", style: "background:" + r.color }), r.short));
+        });
+      }
+      if (mode === "read") { readAll(); }
+      else if (mode === "gaps") { gapsEx(D.regions[cur]); }
+      else if (mode === "order") { orderEx(D.regions[cur]); }
+      else if (mode === "tf") { tfEx(D.regions[cur]); }
+      else { tableView(body); }
+    }
+    function nextBtn() { return h("button", { class: "btn", type: "button", onclick: function () { setReg((cur + 1) % D.regions.length); } }, "Nächste Region →"); }
+    function readAll() {
+      D.regions.forEach(function (r) {
+        body.appendChild(h("div", { class: "card region-card" }, h("span", { class: "sw-bar", style: "background:" + r.color }), icon(r.id),
+          h("div", null, h("h2", { text: r.name }), h("p", { text: r.sentences.join(" ") }))));
+      });
+    }
+    function gapsEx(r) {
+      var typeMode = false, checked = false;
+      var host = h("div", { class: "card gaps" });
+      body.appendChild(host);
+      function draw() {
+        clear(host);
+        host.appendChild(h("h2", null, r.name));
+        host.appendChild(h("div", { class: "row" },
+          h("button", { class: "chip", type: "button", "aria-pressed": String(!typeMode), onclick: function () { typeMode = false; checked = false; draw(); } }, "Auswählen"),
+          h("button", { class: "chip", type: "button", "aria-pressed": String(typeMode), onclick: function () { typeMode = true; checked = false; draw(); } }, "Eintippen")));
+        var fields = [], marks = [];
+        var p = h("p", null);
+        r.gap.text.split(/\{(\d)\}/).forEach(function (part, idx) {
+          if (idx % 2 === 0) { p.appendChild(document.createTextNode(part)); return; }
+          var g = r.gap.gaps[+part], el;
+          if (typeMode) { el = h("input", { type: "text", autocomplete: "off", autocapitalize: "off", spellcheck: "false", "aria-label": "Gap " + (+part + 1) }); }
+          else {
+            el = h("select", { "aria-label": "Gap " + (+part + 1) }, h("option", { value: "" }, "…"),
+              shuffle(g.options).map(function (o) { return h("option", { value: o }, o); }));
+          }
+          var mk = h("span", { class: "gap-mark" });
+          fields.push({ el: el, g: g, mk: mk }); p.appendChild(el); p.appendChild(mk);
+        });
+        host.appendChild(p);
+        var fb = h("div", { "aria-live": "polite" });
+        host.appendChild(h("div", { class: "row" },
+          h("button", { class: "btn primary", type: "button", onclick: function () {
+            var okAll = true;
+            fields.forEach(function (f) {
+              var ok = f.el.value.trim().toLowerCase() === f.g.answer.toLowerCase();
+              if (!ok) { okAll = false; }
+              f.el.className = ok ? "gap-ok" : "gap-bad"; f.mk.textContent = ok ? " ✓" : " ✗"; f.mk.style.color = ok ? "var(--ok)" : "var(--bad)";
+            });
+            record(["region:" + r.id], okAll);
+            clear(fb); fb.appendChild(h("div", { class: "fb " + (okAll ? "ok" : "bad") }, okAll ? "✓ Alles richtig!" : "✗ Noch nicht ganz. Verbessere die markierten Lücken oder zeige die Lösung."));
+          } }, "Prüfen"),
+          h("button", { class: "btn", type: "button", onclick: function () {
+            fields.forEach(function (f) { f.el.value = f.g.answer; f.el.className = "gap-ok"; f.mk.textContent = " ✓"; f.mk.style.color = "var(--ok)"; });
+          } }, "Lösung zeigen"), nextBtn()));
+        host.appendChild(fb);
+      }
+      draw();
+    }
+    function orderEx(r) {
+      var host = h("div", { class: "card" }), chosen = [];
+      body.appendChild(host);
+      var pool = shuffle(r.sentences.map(function (s, i) { return { s: s, i: i }; }));
+      function draw() {
+        clear(host);
+        host.appendChild(h("h2", null, r.name));
+        host.appendChild(h("p", { class: "muted" }, "Tippe die Sätze in der richtigen Reihenfolge an: Lage, Temperatur, Niederschlag."));
+        pool.forEach(function (o) {
+          var used = chosen.indexOf(o.i) >= 0;
+          host.appendChild(h("button", { class: "opt", type: "button", disabled: used, onclick: function () { chosen.push(o.i); draw(); } }, o.s));
+        });
+        host.appendChild(h("h3", null, "Meine Reihenfolge"));
+        host.appendChild(h("ol", { class: "order-list" }, chosen.map(function (i) { return h("li", null, r.sentences[i]); })));
+        var fb = h("div", { "aria-live": "polite" });
+        host.appendChild(h("div", { class: "row" },
+          h("button", { class: "btn primary", type: "button", disabled: chosen.length !== r.sentences.length, onclick: function () {
+            var ok = chosen.every(function (v, k) { return v === k; });
+            record(["region:" + r.id], ok); clear(fb);
+            fb.appendChild(h("div", { class: "fb " + (ok ? "ok" : "bad") }, ok ? "✓ Richtig!" : "✗ Nicht ganz. Richtige Reihenfolge: " + r.sentences.join(" ")));
+          } }, "Prüfen"),
+          h("button", { class: "btn", type: "button", onclick: function () { chosen.pop(); draw(); } }, "Letzten zurücknehmen"),
+          h("button", { class: "btn", type: "button", onclick: function () { chosen = []; draw(); } }, "Neu"), nextBtn()));
+        host.appendChild(fb);
+      }
+      draw();
+    }
+    function tfEx(r) {
+      var host = h("div", { class: "card" }); body.appendChild(host);
+      host.appendChild(h("h2", null, r.name));
+      host.appendChild(h("p", { class: "muted" }, "Ist die Aussage richtig (true) oder falsch (false)?"));
+      shuffle(r.tf).forEach(function (t) {
+        var fb = h("div", { "aria-live": "polite" }), done = false;
+        var b1 = h("button", { class: "btn", type: "button" }, "true"), b2 = h("button", { class: "btn", type: "button" }, "false");
+        function answer(v) {
+          if (done) { return; } done = true;
+          var ok = v === t.a; record(["region:" + r.id], ok);
+          fb.appendChild(h("div", { class: "fb " + (ok ? "ok" : "bad") }, (ok ? "✓ Richtig. " : "✗ Falsch. ") + "The statement is " + t.a + ". " + t.why));
+        }
+        b1.addEventListener("click", function () { answer(true); }); b2.addEventListener("click", function () { answer(false); });
+        host.appendChild(h("div", { class: "res-item" }, h("p", { class: "q-text", text: t.s }), h("div", { class: "row" }, b1, b2), fb));
+      });
+      host.appendChild(h("div", { class: "row" }, nextBtn()));
+    }
+    render();
+  }
+
+  function tableView(host) {
+    var wrap = h("div", { class: "card" });
+    wrap.appendChild(h("h2", null, "Merkmale der Klimaregionen (Task 1, auf Deutsch)"));
+    wrap.appendChild(h("p", { class: "muted" }, "Graue Felder: Im Buch nicht genannt. Hier steht nichts, was nicht im Buch steht."));
+    wrap.appendChild(merkmaleTable());
+    host.appendChild(wrap);
+    var w2 = h("div", { class: "card" });
+    w2.appendChild(h("h2", null, "Steckbriefe der sechs Städte"));
+    w2.appendChild(steckTable());
+    host.appendChild(w2);
+  }
+  function merkmaleTable(plain) {
+    var heads = ["Region", "Lage", "Sommer", "Winter", "Niederschlag", "Temperaturspanne"];
+    var t = h("table", { class: "tbl" }, h("thead", null, h("tr", null, heads.map(function (x) { return h("th", { scope: "col" }, x); }))));
+    var tb = h("tbody", null);
+    D.regions.forEach(function (r) {
+      var sp = r.table.spanne;
+      tb.appendChild(h("tr", null,
+        h("td", { "data-label": heads[0] }, h("strong", null, r.name)),
+        h("td", { "data-label": heads[1] }, r.table.lage), h("td", { "data-label": heads[2] }, r.table.sommer),
+        h("td", { "data-label": heads[3] }, r.table.winter), h("td", { "data-label": heads[4] }, r.table.niederschlag),
+        sp ? h("td", { "data-label": heads[5] }, sp) : h("td", { "data-label": heads[5], class: "gap" }, "im Buch nicht genannt")));
+    });
+    t.appendChild(tb);
+    return plain ? t : h("div", { class: "tbl-wrap" }, t);
+  }
+  function steckTable(plain) {
+    var heads = ["Stadt", "Land", "Lage", "Höhe", "Jahrestemperatur (T)", "Jahresniederschlag (P)", "Region"];
+    var t = h("table", { class: "tbl" }, h("thead", null, h("tr", null, heads.map(function (x) { return h("th", { scope: "col" }, x); }))));
+    var tb = h("tbody", null);
+    D.cities.forEach(function (c) {
+      tb.appendChild(h("tr", null, h("td", { "data-label": heads[0] }, h("strong", null, c.name)), h("td", { "data-label": heads[1] }, c.country),
+        h("td", { "data-label": heads[2] }, c.coords), h("td", { "data-label": heads[3] }, c.height + " m"), h("td", { "data-label": heads[4] }, deT(c.temp)),
+        h("td", { "data-label": heads[5] }, deP(c.prec)), h("td", { "data-label": heads[6] }, region(c.region).name)));
+    });
+    t.appendChild(tb);
+    return plain ? t : h("div", { class: "tbl-wrap" }, t);
+  }
+
+  /* ------------------------------------------- Describing / Schreibaufgaben */
+  function writingTask(host, t) {
+    var card = h("div", { class: "card" });
+    host.appendChild(card);
+    var ta = h("textarea", { class: "answer", id: "ans-" + t.id, "aria-label": "My answer for " + t.title, placeholder: "Write your answer here …", spellcheck: "false" });
+    var frame = null, vals = [], active = -1;
+    var builder = h("div", null);
+
+    function slots(f) { var o = []; f.parts.forEach(function (p, i) { if (typeof p === "object" && p.s) { o.push(i); } }); return o; }
+    function sentenceText(f) {
+      return f.parts.map(function (p, i) { return typeof p === "string" ? p : vals[i]; }).join("").replace(/\s+/g, " ").trim();
+    }
+    function ready(f) { return f.parts.every(function (p, i) { return typeof p === "string" || vals[i]; }); }
+    function drawBuilder() {
+      clear(builder);
+      if (!frame) { builder.appendChild(h("p", { class: "muted" }, "Wähle einen Satzbaustein, dann tippe die Lücken an und fülle sie.")); return; }
+      var line = h("div", { class: "sentence" });
+      frame.parts.forEach(function (p, i) {
+        if (typeof p === "string") { line.appendChild(document.createTextNode(p)); }
+        else if (p.c) {
+          line.appendChild(h("span", { class: "seg", role: "group" }, p.c.map(function (o) {
+            return h("button", { type: "button", "aria-pressed": String(vals[i] === o), onclick: function () { vals[i] = o; drawBuilder(); } }, o);
+          })));
+        } else {
+          line.appendChild(h("button", { type: "button", class: "slot" + (vals[i] ? " filled" : "") + (active === i ? " active" : ""),
+            onclick: function () { active = i; drawBuilder(); } }, vals[i] || "…"));
+        }
+      });
+      builder.appendChild(line);
+      if (active >= 0) {
+        var type = frame.parts[active].s;
+        builder.appendChild(h("div", { class: "bank", role: "group", "aria-label": "Bausteine" }, D.banks[type].map(function (w) {
+          return h("button", { type: "button", class: "chip", onclick: function () {
+            vals[active] = w;
+            var nx = slots(frame).filter(function (k) { return !vals[k]; });
+            active = nx.length ? nx[0] : -1; drawBuilder();
+          } }, w);
+        })));
+      }
+      builder.appendChild(h("div", { class: "row" },
+        h("button", { class: "btn primary", type: "button", disabled: !ready(frame), onclick: function () {
+          ta.value = (ta.value ? ta.value.replace(/\s*$/, "") + "\n" : "") + sentenceText(frame);
+          vals = []; active = slots(frame)[0]; drawBuilder();
+        } }, "Satz übernehmen"),
+        h("button", { class: "btn", type: "button", onclick: function () { vals = []; active = slots(frame)[0]; drawBuilder(); } }, "Leeren")));
+    }
+    function chooseFrame(f) { frame = f; vals = []; active = slots(f)[0]; drawBuilder(); }
+
+    var examples = h("details", { class: "reveal" }, h("summary", null, "Beispiel-Sätze zu den Bausteinen anzeigen"),
+      h("ul", null, D.phrases.map(function (f) { return h("li", null, f.example); })),
+      h("p", { class: "muted" }, "Die Beispiele sind eigene Formulierungen, bitte vor der Arbeit prüfen."));
+    var checks = [], cntEl = h("span", { class: "muted", "aria-live": "polite" }, "0 / " + t.checklist.length);
+    function upd() { var n = checks.filter(function (c) { return c.checked; }).length; cntEl.textContent = n + " / " + t.checklist.length; }
+    var model = h("details", { class: "reveal" }, h("summary", null, "Musterantwort und Checkliste anzeigen"),
+      h("p", { class: "muted" }, "Zuerst selbst schreiben, dann vergleichen. Es gibt mehrere gute Antworten."),
+      h("ol", null, t.model.map(function (m) { return h("li", null, m); })),
+      h("p", { class: "muted" }, "Werte: " + t.values.join(" · ")),
+      h("h3", null, "Checkliste zur Selbstkontrolle"),
+      t.checklist.map(function (c) {
+        var cb = h("input", { type: "checkbox", onchange: upd }); checks.push(cb);
+        return h("label", { class: "check" }, cb, h("span", null, c));
+      }), cntEl);
+
+    card.appendChild(h("div", { class: "row" }, h("span", { class: "badge beschreiben" }, "Beschreiben"), h("strong", null, t.title + " · " + t.dir)));
+    card.appendChild(h("p", { class: "q-text" }, t.prompt));
+    card.appendChild(h("h3", null, "Satzbausteine (Helpful words and phrases)"));
+    card.appendChild(h("div", null, D.phrases.map(function (f) {
+      return h("button", { class: "opt", type: "button", onclick: function () { chooseFrame(f); } }, f.text);
+    })));
+    card.appendChild(builder);
+    card.appendChild(h("h3", null, "My answer"));
+    card.appendChild(ta);
+    card.appendChild(examples); card.appendChild(model);
+    drawBuilder();
+  }
+  function buildDescribing(root) {
+    root.appendChild(h("div", { class: "card" }, h("h2", null, "Describing – Tasks 2 und 3"),
+      h("p", null, "Baue Sätze aus den Satzbausteinen oder schreibe frei. Die Texte werden nicht automatisch bewertet. Danach kannst du die Musterantwort und die Checkliste öffnen."),
+      h("p", { class: "muted" }, "Vorlagen und Lösungen sind zu Beginn eingeklappt.")));
+    D.writing.forEach(function (t) { writingTask(root, t); });
+  }
+
+  /* --------------------------------------------------- Pruefungstraining */
+  function buildTraining(root) {
+    var top = h("div", null), area = h("div", null);
+    root.appendChild(top); root.appendChild(area);
+    var timerInt = null;
+
+    function weakTags() {
+      return Object.keys(store.stats).map(function (k) { var s = store.stats[k]; return { k: k, bad: s.bad, ok: s.ok, r: s.bad / Math.max(1, s.ok + s.bad) }; })
+        .filter(function (x) { return x.bad > 0 && x.r >= 0.3; }).sort(function (a, b) { return b.r - a.r || b.bad - a.bad; }).slice(0, 6);
+    }
+    function drawTop() {
+      clear(top);
+      var weak = weakTags();
+      var card = h("div", { class: "card" }, h("h2", null, "Schwachstellen"),
+        h("p", { class: "muted" }, store.last ? "Zuletzt geübt: " + store.last.split("-").reverse().join(".") + " · gespeichert nur in diesem Browser" : "Noch nichts geübt. Der Lernstand wird nur in diesem Browser gespeichert (keine Namen)."));
+      if (!weak.length) { card.appendChild(h("p", null, "Noch keine Schwachstellen erkannt. Übe, dann erscheinen sie hier.")); }
+      else {
+        card.appendChild(h("ul", { class: "weak" }, weak.map(function (w) { return h("li", null, tagLabel(w.k) + " – " + w.bad + " falsch, " + w.ok + " richtig"); })));
+        card.appendChild(h("div", { class: "row" }, h("button", { class: "btn primary", type: "button", onclick: function () {
+          var tags = weak.map(function (w) { return w.k; });
+          var qs = D.questions.filter(function (q) { return q.tags.some(function (t) { return tags.indexOf(t) >= 0; }); });
+          runQuiz(shuffle(qs).slice(0, 10), { immediate: true, title: "Schwachstellen üben" });
+        } }, "Schwachstellen üben")));
+      }
+      card.appendChild(h("div", { class: "row" }, h("button", { class: "btn", type: "button", onclick: function () {
+        if (window.confirm("Gespeicherte Ergebnisse auf diesem Gerät löschen?")) {
+          store = { stats: {}, find: { best: 0, last: 0, rounds: 0 }, last: null };
+          try { localStorage.removeItem(KEY); } catch (e) { /* kein Speicher */ }
+          drawTop();
+        }
+      } }, "Ergebnisse zurücksetzen")));
+      top.appendChild(card);
+      var tm = h("input", { type: "checkbox", id: "useTimer" });
+      top.appendChild(h("div", { class: "card" }, h("h2", null, "Üben und testen"),
+        h("p", { class: "muted" }, "Wissen: Begriffe und Aussagen. Anwenden: Karte lesen und Werte vergleichen. Beschreiben: Tasks 2 und 3 schreiben."),
+        h("div", { class: "row" },
+          h("button", { class: "btn", type: "button", onclick: function () { runQuiz(shuffle(byLevel("wissen")).slice(0, 10), { immediate: true, title: "Wissen" }); } }, "Wissen üben"),
+          h("button", { class: "btn", type: "button", onclick: function () { runQuiz(shuffle(byLevel("anwenden")).slice(0, 10), { immediate: true, title: "Anwenden" }); } }, "Anwenden üben"),
+          h("button", { class: "btn", type: "button", onclick: function () { stopTimer(); clear(area); var c = h("div", null); area.appendChild(c); D.writing.forEach(function (t) { writingTask(c, t); }); } }, "Beschreiben üben")),
+        h("div", { class: "row" },
+          h("button", { class: "btn primary", type: "button", onclick: function () { startTest(); } }, "Übungstest starten (14 Fragen)"),
+          h("label", { class: "check" }, tm, h("span", null, "Zeit anzeigen")))));
+    }
+    function byLevel(l) { return D.questions.filter(function (q) { return q.level === l; }); }
+    function stopTimer() { if (timerInt) { clearInterval(timerInt); timerInt = null; } }
+    function startTest() {
+      var w = shuffle(D.questions.filter(function (q) { return q.level === "wissen"; })).slice(0, 6);
+      var m = shuffle(D.questions.filter(function (q) { return q.type === "map"; })).slice(0, 2);
+      var a = shuffle(D.questions.filter(function (q) { return q.level === "anwenden" && q.type !== "map"; })).slice(0, 6);
+      runQuiz(shuffle(w.concat(a, m)), { immediate: false, title: "Übungstest", timer: document.getElementById("useTimer").checked, test: true });
+    }
+
+    function runQuiz(qs, o) {
+      stopTimer(); clear(area);
+      if (!qs.length) { area.appendChild(h("div", { class: "card" }, "Keine Fragen gefunden.")); return; }
+      var i = 0, results = [], t0 = Date.now();
+      var card = h("div", { class: "card" }); area.appendChild(card);
+      var timerEl = h("span", { class: "muted", "aria-live": "off" });
+      function tick() { var s = Math.floor((Date.now() - t0) / 1000); timerEl.textContent = "⏱ " + Math.floor(s / 60) + ":" + ("0" + (s % 60)).slice(-2); }
+      if (o.timer) { tick(); timerInt = setInterval(tick, 1000); }
+      card.scrollIntoView && setTimeout(function () { card.scrollIntoView({ block: "nearest" }); }, 0);
+
+      function show() {
+        var q = qs[i]; clear(card);
+        card.appendChild(h("div", { class: "row" }, levelBadge(q.level), h("span", { class: "muted" }, o.title + " · Frage " + (i + 1) + " / " + qs.length), o.timer ? timerEl : null));
+        card.appendChild(h("div", { class: "bar" }, h("i", { style: "width:" + (100 * i / qs.length) + "%" })));
+        card.appendChild(h("p", { class: "q-text", text: q.q }));
+        var fb = h("div", { "aria-live": "polite" }), nextRow = h("div", { class: "row" });
+        var pending = null, locked = false;
+        var nextBtn = h("button", { class: "btn primary", type: "button", disabled: true, onclick: function () {
+          if (!o.immediate) { if (!pending) { return; } submit(pending.ok, pending.label, pending.correct); }
+          i++; if (i >= qs.length) { finish(); } else { show(); }
+        } }, i === qs.length - 1 ? "Fertig" : "Weiter");
+        nextRow.appendChild(nextBtn);
+
+        function submit(ok, label, correctLabel) {
+          if (locked) { return; } locked = true;
+          results.push({ q: q, ok: ok, given: label, correct: correctLabel });
+          record(q.tags, ok);
+          if (o.immediate) {
+            fb.appendChild(h("div", { class: "fb " + (ok ? "ok" : "bad") }, (ok ? "✓ Richtig! " : "✗ Leider falsch. Richtig: " + correctLabel + ". ") + q.explain));
+            if (q.values && q.values.length) { fb.appendChild(h("p", { class: "muted" }, "Werte: " + q.values.join(" · "))); }
+            nextBtn.disabled = false; nextBtn.focus({ preventScroll: true });
+          }
+        }
+        // Uebung: sofort bewerten. Test: Antwort nur merken, bewertet wird beim Weiter-Klick (Antwort bleibt aenderbar).
+        function answer(ok, label, correctLabel) {
+          if (locked) { return; }
+          if (o.immediate) { submit(ok, label, correctLabel); }
+          else { pending = { ok: ok, label: label, correct: correctLabel }; nextBtn.disabled = false; }
+        }
+
+        if (q.type === "mc") {
+          var btns = [];
+          shuffle(q.options).forEach(function (op) {
+            var b = h("button", { class: "opt", type: "button", "aria-pressed": "false", onclick: function () {
+              if (locked) { return; }
+              var ok = op === q.answer;
+              if (o.immediate) {
+                b.className = "opt " + (ok ? "ok" : "bad");
+                if (!ok) { btns.forEach(function (x) { if (x.textContent === q.answer) { x.className = "opt ok"; } }); }
+              } else { btns.forEach(function (x) { x.setAttribute("aria-pressed", String(x === b)); }); }
+              answer(ok, op, q.answer);
+            } }, op);
+            btns.push(b); card.appendChild(b);
+          });
+        } else if (q.type === "tf") {
+          var tb = [["true", true], ["false", false]].map(function (p) {
+            var b = h("button", { class: "opt", type: "button", "aria-pressed": "false", onclick: function () {
+              if (locked) { return; }
+              var ok = p[1] === q.answer;
+              if (o.immediate) {
+                b.className = "opt " + (ok ? "ok" : "bad");
+                if (!ok) { tb.forEach(function (x) { if (x.textContent === String(q.answer)) { x.className = "opt ok"; } }); }
+              } else { tb.forEach(function (x) { x.setAttribute("aria-pressed", String(x === b)); }); }
+              answer(ok, p[0], String(q.answer));
+            } }, p[0]);
+            card.appendChild(b); return b;
+          });
+        } else if (q.type === "map") {
+          var mh = h("div", null); card.appendChild(mh);
+          var mp = createMap(mh, { onPick: function (p) {
+            if (locked) { return; }
+            var pr = p.kind === "region" ? p.id : city(p.id).region;
+            var ok = q.kind === "region" ? pr === q.target : (p.kind === "city" && p.id === q.target);
+            var label = p.kind === "region" ? region(p.id).name : city(p.id).name;
+            var correctLabel = q.kind === "region" ? region(q.target).name : city(q.target).name;
+            mp.clearMarks();
+            if (o.immediate) {
+              if (q.kind === "region") { mp.markRegion(q.target, "ok", 0); if (!ok) { mp.markRegion(pr, "bad", 1); } }
+              else { mp.markCity(q.target, "ok"); if (!ok) { if (p.kind === "city") { mp.markCity(p.id, "bad"); } else { mp.markRegion(pr, "bad", 1); } } }
+            } else {
+              if (p.kind === "region") { mp.markRegion(p.id, "sel"); } else { mp.markCity(p.id, "sel"); }
+            }
+            answer(ok, label, correctLabel);
+          } });
+          mp.setLabels(false);
+          card.appendChild(h("p", { class: "muted" }, "Tippe auf die Karte. Namen sind ausgeblendet."));
+        }
+        card.appendChild(fb); card.appendChild(nextRow);
+      }
+
+      function finish() {
+        stopTimer();
+        var secs = Math.floor((Date.now() - t0) / 1000);
+        clear(card);
+        var good = results.filter(function (r) { return r.ok; }).length, pct = Math.round(100 * good / results.length);
+        card.appendChild(h("h2", null, o.title + " – Auswertung"));
+        card.appendChild(h("p", { class: "score-big" }, good + " / " + results.length + " Punkte (" + pct + " %)"));
+        if (o.timer) { card.appendChild(h("p", { class: "muted" }, "Zeit: " + Math.floor(secs / 60) + ":" + ("0" + (secs % 60)).slice(-2) + " min")); }
+        card.appendChild(h("div", { class: "fb " + (pct >= 80 ? "ok" : pct >= 50 ? "info" : "bad") }, pct >= 80 ? "Sehr gut!" : pct >= 50 ? "Gut, aber wiederhole die markierten Bereiche." : "Wiederhole die Bereiche unten und versuche es noch einmal."));
+        var wrongTags = {};
+        results.forEach(function (r) { if (!r.ok) { r.q.tags.forEach(function (t) { wrongTags[t] = (wrongTags[t] || 0) + 1; }); } });
+        var keys = Object.keys(wrongTags).sort(function (a, b) { return wrongTags[b] - wrongTags[a]; });
+        if (keys.length) {
+          card.appendChild(h("h3", null, "Das solltest du wiederholen"));
+          card.appendChild(h("ul", null, keys.map(function (k) { return h("li", null, tagLabel(k) + " (" + wrongTags[k] + "×)"); })));
+        }
+        card.appendChild(h("h3", null, "Alle Antworten"));
+        results.forEach(function (r) {
+          card.appendChild(h("div", { class: "res-item " + (r.ok ? "ok" : "bad") },
+            h("div", null, levelBadge(r.q.level), " ", h("strong", null, r.ok ? "✓ " : "✗ ")), h("p", { text: r.q.q }),
+            h("p", null, "Deine Antwort: " + r.given + (r.ok ? "" : " · Richtig: " + r.correct)),
+            h("p", { class: "muted" }, r.q.explain),
+            r.q.values && r.q.values.length ? h("p", { class: "vals" }, "Verwendete Werte: " + r.q.values.join(" · ")) : null));
+        });
+        card.appendChild(h("div", { class: "row" },
+          h("button", { class: "btn primary", type: "button", onclick: function () { if (o.test) { startTest(); } else { drawTop(); runQuiz(shuffle(qs), o); } } }, "Nochmal"),
+          h("button", { class: "btn", type: "button", onclick: function () { drawTop(); clear(area); } }, "Schließen")));
+        if (o.test) {
+          var det = h("details", { class: "reveal" }, h("summary", null, "Zusatz: Beschreiben (Tasks 2 und 3) mit Selbstkontrolle"));
+          var inner = h("div", null); det.appendChild(inner); D.writing.forEach(function (t) { writingTask(inner, t); });
+          card.appendChild(det);
+        }
+        drawTop();
+      }
+      show();
+    }
+    drawTop();
+  }
+
+  /* ---------------------------------------------------------- Druckansicht */
+  function buildPrint(root) {
+    clear(root);
+    root.appendChild(h("h1", null, "European Climatic Regions – Erdkunde Klasse 6"));
+    root.appendChild(h("p", null, "Lernhilfe zur Vorbereitung. Werte und Aussagen nach dem Schulbuch (S. 38/39), Formulierungen eigen."));
+    root.appendChild(h("h2", null, "Merkmale der Klimaregionen (Task 1)"));
+    root.appendChild(merkmaleTable(true));
+    root.appendChild(h("p", null, "Graue Felder: im Buch nicht genannt."));
+    root.appendChild(h("h2", null, "Steckbriefe der Städte"));
+    root.appendChild(steckTable(true));
+    root.appendChild(h("h2", null, "Key terms"));
+    D.terms.forEach(function (t) { root.appendChild(h("section", null, h("strong", null, t.term + ": "), t.def, h("br"), h("em", null, t.de))); });
+    root.appendChild(h("h2", null, "Lerntexte"));
+    D.regions.forEach(function (r) { root.appendChild(h("section", null, h("strong", null, r.name), h("br"), r.sentences.join(" "))); });
+    root.appendChild(h("h2", null, "Helpful words and phrases"));
+    root.appendChild(h("ul", null, D.phrases.map(function (f) { return h("li", null, f.text); })));
+    root.appendChild(h("h2", null, "Musterantworten (Tasks 2 und 3)"));
+    D.writing.forEach(function (t) {
+      root.appendChild(h("section", null, h("strong", null, t.title + " – " + t.prompt), h("ol", null, t.model.map(function (m) { return h("li", null, m); })),
+        h("p", null, "Werte: " + t.values.join(" · ")), h("ul", { class: "pcheck" }, t.checklist.map(function (c) { return h("li", null, c); }))));
+    });
+  }
+
+  /* ----------------------------------------------------------------- Start */
+  var TABS = [["karte", "Karte", buildKarte], ["terms", "Key terms", buildTerms], ["texte", "Texte & Tabelle", buildTexte],
+              ["describing", "Describing", buildDescribing], ["training", "Prüfungstraining", buildTraining]];
+  var built = {}, tabsEl = document.getElementById("tabs");
+  function show(id) {
+    TABS.forEach(function (t) {
+      var p = document.getElementById("p-" + t[0]);
+      var on = t[0] === id; p.hidden = !on;
+      document.getElementById("tab-" + t[0]).setAttribute("aria-selected", String(on));
+      if (on && !built[t[0]]) { built[t[0]] = true; t[2](p); }
+    });
+    try { window.history.replaceState(null, "", "#" + id); } catch (e) { /* file:// */ }
+  }
+  loadStore();
+  TABS.forEach(function (t) {
+    tabsEl.appendChild(h("button", { class: "u-tab", role: "tab", id: "tab-" + t[0], "aria-controls": "p-" + t[0], "aria-selected": "false", type: "button", onclick: function () { show(t[0]); } }, t[1]));
+  });
+  document.getElementById("btnPrint").addEventListener("click", function () { buildPrint(document.getElementById("print-area")); window.print(); });
+  window.addEventListener("beforeprint", function () { buildPrint(document.getElementById("print-area")); });
+  var start = (location.hash || "").replace("#", "");
+  show(TABS.some(function (t) { return t[0] === start; }) ? start : "karte");
+})();
+</script>
+<script src="../../../js/zurueck.js"></script>
+</body>
+</html>
