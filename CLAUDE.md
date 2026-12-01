@@ -128,7 +128,7 @@ steht, ändern sich keine Zeilennummern).
 
 ## Offene Punkte
 
-Stand der Einheit "European Climatic Regions" (Status in `struktur.js`: `in-arbeit`, bei Freigabe auf `fertig`).
+Stand der Einheit "European Climatic Regions" (Status in `struktur.js`: `fertig`, freigegeben zum Testen).
 
 1. **Aufgabenstil nicht am Unterricht kalibriert.** Es gibt kein Zusatzmaterial (Arbeitsblätter, Hefteinträge,
    frühere Arbeit). Aufgabentypen orientieren sich nur an Tasks 1 bis 3 des Buchs. Bei neuem Material Wortwahl

@@ -57,7 +57,7 @@ window.STRUKTUR = {
     ],
     "gym-6/erdkunde": [
       { titel: "Europa – Länder und Hauptstädte", datei: "gymnasium/klasse-6/erdkunde/europa-karte.html", status: "fertig" },
-      { titel: "European Climatic Regions", datei: "gymnasium/klasse-6/erdkunde/european-climatic-regions.html", status: "in-arbeit" }
+      { titel: "European Climatic Regions", datei: "gymnasium/klasse-6/erdkunde/european-climatic-regions.html", status: "fertig" }
     ],
     "gym-5/biologie": [
       { titel: "Fische & Amphibien", datei: "gymnasium/klasse-5/biologie/fische-amphibien.html", status: "fertig" }
